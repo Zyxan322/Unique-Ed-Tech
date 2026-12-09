@@ -2,7 +2,7 @@ import { useState } from "react";
 import { ArrowRight, BookOpenCheck, Clock3, HeartHandshake, MessageCircle, Play, Youtube, MapPin, Navigation } from "lucide-react";
 import { AppLink } from "@/components/app-link";
 import { Button } from "@/components/ui/button";
-import { SectionReveal } from "@/components/section-reveal";
+import { SectionReveal, StaggerHeading } from "@/components/section-reveal";
 import { TiltCard } from "@/components/tilt-card";
 
 const CHANNEL = "https://www.youtube.com/@DMChapter/videos";
@@ -21,7 +21,7 @@ export function YouTubeSection() {
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div>
               <p className="eyebrow text-brand-gold">On YouTube · @DMChapter</p>
-              <h2 className="section-title text-primary-foreground">Watch Life at Unique EdTech</h2>
+              <StaggerHeading text="Watch Life at Unique EdTech" className="section-title text-primary-foreground" />
               <p className="mt-5 max-w-2xl text-lg leading-8 text-primary-foreground/70">Celebrations, classroom moments, events and student achievements — straight from our official channel.</p>
             </div>
             <Button asChild variant="hero" size="xl"><a href={`${CHANNEL}?sub_confirmation=1`} target="_blank" rel="noopener noreferrer"><Youtube /> Subscribe</a></Button>
@@ -76,7 +76,7 @@ export function ParentPartnershipSection() {
       <div className="relative mx-auto max-w-7xl px-6">
         <SectionReveal>
           <p className="eyebrow text-brand-gold">For families</p>
-          <h2 className="section-title text-primary-foreground">Parents' Dream Is Our Responsibility</h2>
+          <StaggerHeading text="Parents' Dream Is Our Responsibility" className="section-title text-primary-foreground" />
         </SectionReveal>
         <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {items.map(([Icon, title, text], i) => (
@@ -103,7 +103,7 @@ export function LocationSection() {
       <div className="mx-auto grid max-w-7xl items-center gap-12 px-6 lg:grid-cols-[.9fr_1.1fr]">
         <SectionReveal direction="right">
           <p className="eyebrow">Find us</p>
-          <h2 className="section-title">In the Heart of Gujranwala</h2>
+          <StaggerHeading text="In the Heart of Gujranwala" className="section-title" />
           <p className="section-copy">Visit Unique School System & Science Academy, DM Chapter G, Magnolia — easy to reach and ready to welcome your family.</p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Button asChild variant="premium" size="xl"><a href={`https://www.google.com/maps/dir/?api=1&destination=${q}`} target="_blank" rel="noreferrer"><Navigation /> Get directions</a></Button>

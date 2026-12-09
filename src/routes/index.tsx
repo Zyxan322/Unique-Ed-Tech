@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { AppLink } from "@/components/app-link";
 import { HomepageSections } from "@/components/homepage-sections";
+import { SplitCharHeading } from "@/components/section-reveal";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/")({
@@ -90,7 +91,7 @@ function HomePage() {
         <div className="max-w-3xl">
           <p className="reveal-up mb-5 text-xs font-bold uppercase tracking-[.22em] text-brand-gold">Unique EdTech · DM Chapter G, Magnolia</p>
           <p className="reveal-up mb-4 text-sm font-semibold uppercase tracking-[.18em] text-primary-foreground/80" style={{ animationDelay: "80ms" }}>Where Learning Becomes Limitless</p>
-          <h1 className="reveal-up text-4xl font-extrabold leading-[1.06] sm:text-5xl md:text-7xl lg:text-[82px]" style={{ animationDelay: "150ms" }}>Welcome to Unique EdTech.</h1>
+          <SplitCharHeading text="Welcome to Unique EdTech." className="text-4xl font-extrabold leading-[1.06] sm:text-5xl md:text-7xl lg:text-[82px]" baseDelay={120} />
           <p className="reveal-up mt-7 max-w-2xl text-base leading-7 text-primary-foreground/90 md:text-lg" style={{ animationDelay: "230ms" }}>
             A premier campus where academic excellence, future-ready technology, STEM, and character development flourish together.
           </p>
