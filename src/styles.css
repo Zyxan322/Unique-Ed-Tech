@@ -266,16 +266,22 @@
   mask-composite: exclude;
 }
 
-.premium-card:hover {
-  transform: perspective(1100px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y)) translateY(-8px);
-  border-color: rgba(201, 229, 255, 0.9);
-  box-shadow: 0 24px 50px rgba(180, 205, 240, 0.28), 0 8px 20px rgba(229, 221, 251, 0.22), inset 0 1px 0 rgba(255, 255, 255, 1);
+.premium-card:hover,
+.premium-card:focus-within {
+  transform: perspective(1100px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y)) translateY(-8px) scale(1.012);
+  border-color: color-mix(in oklab, var(--brand-gold) 55%, rgba(201, 229, 255, 0.9));
+  box-shadow: 0 24px 50px rgba(15, 23, 42, 0.16), 0 8px 20px rgba(201, 229, 255, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
-.premium-card:hover::before { opacity: 1; }
+.premium-card:hover::before,
+.premium-card:focus-within::before { opacity: 1; }
 .card-shine { position: absolute; inset: 0; z-index: 20; border-radius: inherit; pointer-events: none; opacity: 0; background: radial-gradient(circle at var(--shine-x, 50%) var(--shine-y, 50%), color-mix(in oklab, var(--hero-foreground) 34%, transparent), transparent 28%); transition: opacity .4s ease; mix-blend-mode: soft-light; }
 .premium-card:hover .card-shine { opacity: .8; }
-.premium-card .card-media { transform: translate3d(var(--media-x, 0), var(--media-y, 0), 18px) scale(1.01); transition: transform .5s cubic-bezier(.2,.8,.2,1); }
-.premium-card:hover .card-media { transform: translate3d(var(--media-x, 0), var(--media-y, 0), 28px) scale(1.055); }
+.premium-card .card-media { transform: translate3d(var(--media-x, 0), var(--media-y, 0), 18px) scale(1.01); transition: transform .55s cubic-bezier(.16,1,.3,1); }
+.premium-card .card-media img { transition: transform .65s cubic-bezier(.16,1,.3,1); }
+.premium-card:hover .card-media,
+.premium-card:focus-within .card-media { transform: translate3d(var(--media-x, 0), var(--media-y, 0), 28px) scale(1.045); }
+.premium-card:hover .card-media img,
+.premium-card:focus-within .card-media img { transform: scale(1.05); }
 .premium-card .card-icon { transform: translateZ(24px); transition: transform .45s cubic-bezier(.2,.8,.2,1), background-color .4s ease; }
 .premium-card:hover .card-icon { transform: translate3d(3px, -4px, 34px) rotate(-3deg); background-color: var(--brand-red); }
 .premium-card h3, .premium-card blockquote { transform: translateZ(18px); }
@@ -321,10 +327,10 @@
 
 @media (min-width: 768px) { .footer-contact-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
-@media (max-width: 768px) {
-  .card-3d:hover { transform: translateY(-3px) scale(1.01); }
-  .premium-card:hover { transform: translateY(-3px) scale(1.01); }
-  .premium-card .card-media, .premium-card:hover .card-media { transform: scale(1.025); }
+@media (hover: none), (max-width: 768px) {
+  .card-3d:hover { transform: none; }
+  .premium-card:hover { transform: none; }
+  .premium-card .card-media, .premium-card:hover .card-media { transform: none; }
   .fog-section::after { height: 88px; bottom: -44px; opacity: .5; }
 }
 

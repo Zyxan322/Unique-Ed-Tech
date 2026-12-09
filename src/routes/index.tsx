@@ -125,17 +125,15 @@ function HomePage() {
               </svg>
             </a>
             <a
-              href="https://www.uniqueschool.edu.pk"
+              href="https://www.facebook.com/dmchapter"
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Unique School System Head Office Website"
-              title="Head Office Website"
+              aria-label="Unique EdTech on Facebook"
+              title="Facebook"
               className="grid size-10 place-items-center rounded-full border border-primary-foreground/25 bg-primary-foreground/10 text-primary-foreground/90 backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:scale-110 hover:border-brand-gold hover:bg-primary-foreground/20 hover:text-brand-gold"
             >
-              <svg viewBox="0 0 24 24" className="size-4 fill-none stroke-current" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="10" />
-                <path d="M2 12h20" />
-                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+              <svg viewBox="0 0 24 24" className="size-4 fill-current" aria-hidden="true">
+                <path d="M13.5 22v-8.2h2.7l.4-3.2h-3.1V8.6c0-.9.3-1.6 1.6-1.6h1.7V4.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.3H7.4v3.2h2.7V22h3.4Z" />
               </svg>
             </a>
             <a
