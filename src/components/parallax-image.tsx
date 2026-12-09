@@ -5,7 +5,13 @@ export function ParallaxImage({ src, alt, className }: { src: string; alt: strin
   const ref = useRef<HTMLImageElement>(null);
   useEffect(() => {
     const image = ref.current;
-    if (!image || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (
+      !image ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      window.matchMedia("(max-width: 767px)").matches
+    ) {
+      return;
+    }
     let frame = 0;
     let active = false;
     const update = () => {
@@ -13,7 +19,7 @@ export function ParallaxImage({ src, alt, className }: { src: string; alt: strin
       const rect = image.getBoundingClientRect();
       if (rect.bottom < 0 || rect.top > window.innerHeight) return;
       const progress = (rect.top + rect.height / 2 - window.innerHeight / 2) / window.innerHeight;
-      image.style.setProperty("--parallax-y", `${Math.max(-36, Math.min(36, progress * -44)).toFixed(1)}px`);
+      image.style.setProperty("--parallax-y", `${Math.max(-32, Math.min(32, progress * -40)).toFixed(1)}px`);
     };
     const onScroll = () => {
       if (active && !frame) frame = requestAnimationFrame(update);

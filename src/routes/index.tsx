@@ -41,13 +41,28 @@ function HomePage() {
     return () => { window.removeEventListener("scroll", onScroll); if (raf) cancelAnimationFrame(raf); };
   }, []);
 
-  // Ensure video plays promptly across all browsers and power-saving modes
+  // Pause hero video when off-screen to free CPU/GPU during scrolling
   useEffect(() => {
-    if (videoRef.current) {
-      videoRef.current.play().catch(() => {
-        // Autoplay policy fallback handled gracefully
-      });
-    }
+    const heroEl = heroRef.current;
+    const videoEl = videoRef.current;
+    if (!heroEl || !videoEl) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry) return;
+        if (entry.isIntersecting) {
+          videoEl.play().catch(() => {
+            // Autoplay policy fallback handled gracefully
+          });
+        } else {
+          videoEl.pause();
+        }
+      },
+      { threshold: 0.05 },
+    );
+
+    observer.observe(heroEl);
+    return () => observer.disconnect();
   }, []);
 
   return <>
@@ -72,18 +87,18 @@ function HomePage() {
 
       {/* Hero Content */}
       <div className="hero-layer-fg relative mx-auto flex h-full max-w-7xl items-center px-6 pt-20">
-        <div className="reveal-up max-w-3xl">
-          <p className="mb-5 text-xs font-bold uppercase tracking-[.22em] text-brand-gold">Unique EdTech · DM Chapter G, Magnolia</p>
-          <p className="mb-4 text-sm font-semibold uppercase tracking-[.18em] text-primary-foreground/80">Where Learning Becomes Limitless</p>
-          <h1 className="text-4xl font-extrabold leading-[1.06] sm:text-5xl md:text-7xl lg:text-[82px]">Welcome to Unique EdTech.</h1>
-          <p className="mt-7 max-w-2xl text-base leading-7 text-primary-foreground/90 md:text-lg">
+        <div className="max-w-3xl">
+          <p className="reveal-up mb-5 text-xs font-bold uppercase tracking-[.22em] text-brand-gold">Unique EdTech · DM Chapter G, Magnolia</p>
+          <p className="reveal-up mb-4 text-sm font-semibold uppercase tracking-[.18em] text-primary-foreground/80" style={{ animationDelay: "80ms" }}>Where Learning Becomes Limitless</p>
+          <h1 className="reveal-up text-4xl font-extrabold leading-[1.06] sm:text-5xl md:text-7xl lg:text-[82px]" style={{ animationDelay: "150ms" }}>Welcome to Unique EdTech.</h1>
+          <p className="reveal-up mt-7 max-w-2xl text-base leading-7 text-primary-foreground/90 md:text-lg" style={{ animationDelay: "230ms" }}>
             A premier campus where academic excellence, future-ready technology, STEM, and character development flourish together.
           </p>
-          <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+          <div className="reveal-up mt-9 flex flex-col gap-3 sm:flex-row" style={{ animationDelay: "310ms" }}>
             <Button asChild variant="hero" size="xl"><AppLink href="/academics">Explore academics <ArrowRight /></AppLink></Button>
             <Button asChild variant="heroOutline" size="xl"><AppLink href="/admissions/apply">Apply now <ArrowRight /></AppLink></Button>
           </div>
-          <div className="mt-7 flex items-center gap-3" aria-label="Official social media and contact links">
+          <div className="reveal-up mt-7 flex items-center gap-3" style={{ animationDelay: "390ms" }} aria-label="Official social media and contact links">
             <a
               href="https://www.youtube.com/@DMChapter"
               target="_blank"

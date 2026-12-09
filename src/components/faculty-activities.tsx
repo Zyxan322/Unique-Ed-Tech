@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ArrowRight, Award, BookOpen, CalendarCheck2, CheckCircle2, GraduationCap, Sparkles, UserCheck } from "lucide-react";
 import { AppLink } from "@/components/app-link";
-import { SectionReveal } from "@/components/section-reveal";
+import { SectionReveal, StaggerHeading } from "@/components/section-reveal";
 import { TiltCard } from "@/components/tilt-card";
 import { Button } from "@/components/ui/button";
 import {
@@ -70,7 +70,7 @@ export function FacultyDirectorySection() {
             <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
               <div>
                 <p className="eyebrow">Teaching Staff Directory</p>
-                <h2 className="section-title">Subject Specialists & Educators</h2>
+                <StaggerHeading text="Subject Specialists & Educators" className="section-title" />
                 <p className="section-copy">
                   Browse our teaching departments by academic specialization. Individual teacher profiles and verified credentials are updated directly with the school office.
                 </p>
@@ -190,7 +190,7 @@ export function DailyActivitiesSection() {
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <div>
               <p className="eyebrow">Daily School Life</p>
-              <h2 className="section-title">Daily Activities & Responsible Teachers</h2>
+              <StaggerHeading text="Daily Activities & Responsible Teachers" className="section-title" />
               <p className="section-copy">
                 Structured physical, academic, creative, and character-building activities keep every school day balanced, active, and purposeful.
               </p>
