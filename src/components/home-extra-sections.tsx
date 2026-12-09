@@ -71,25 +71,24 @@ export function ParentPartnershipSection() {
     [MessageCircle, "Always reachable", "Talk to us on WhatsApp at 0300 4140855 or email uniquedmchapter@gmail.com."],
   ] as const;
   return (
-    <section style={dark} className="fog-section relative overflow-hidden py-24 text-primary-foreground md:py-32">
-      <div aria-hidden className="pointer-events-none absolute right-0 top-0 size-[32rem] rounded-full bg-brand-gold/10 blur-3xl" />
+    <section className="fog-section relative overflow-hidden bg-brand-soft/55 py-24 md:py-32">
       <div className="relative mx-auto max-w-7xl px-6">
         <SectionReveal>
-          <p className="eyebrow text-brand-gold">For families</p>
-          <StaggerHeading text="Parents' Dream Is Our Responsibility" className="section-title text-primary-foreground" />
+          <p className="eyebrow">For families</p>
+          <StaggerHeading text="Parents' Dream Is Our Responsibility" className="section-title" />
         </SectionReveal>
         <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {items.map(([Icon, title, text], i) => (
             <SectionReveal key={title} delay={i * 100}>
-              <TiltCard className="h-full rounded-2xl border border-primary-foreground/15 bg-primary-foreground/5 p-7 backdrop-blur-sm">
+              <TiltCard className="h-full rounded-2xl border border-white/80 bg-white/80 p-7 backdrop-blur-md shadow-[0_10px_30px_rgba(15,23,42,0.05)]">
                 <div className="card-icon mb-10 grid size-12 place-items-center rounded-xl bg-brand-red text-primary-foreground"><Icon /></div>
                 <h3 className="text-xl font-bold">{title}</h3>
-                <p className="mt-3 text-sm leading-6 text-primary-foreground/65">{text}</p>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">{text}</p>
               </TiltCard>
             </SectionReveal>
           ))}
         </div>
-        <SectionReveal delay={200}><Button asChild variant="heroOutline" size="xl" className="mt-12"><AppLink href="/contact">Contact us <ArrowRight /></AppLink></Button></SectionReveal>
+        <SectionReveal delay={200}><Button asChild variant="premiumOutline" size="xl" className="mt-12"><AppLink href="/contact">Contact us <ArrowRight /></AppLink></Button></SectionReveal>
       </div>
     </section>
   );
@@ -99,20 +98,19 @@ const MAP_QUERY = "Unique School System DM Chapter G Magnolia Gujranwala";
 export function LocationSection() {
   const q = encodeURIComponent(MAP_QUERY);
   return (
-    <section className="relative bg-[#0E1320] py-24 text-slate-100 md:py-32">
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent" />
+    <section className="fog-section py-24 md:py-32">
       <div className="mx-auto grid max-w-7xl items-center gap-12 px-6 lg:grid-cols-[.9fr_1.1fr]">
         <SectionReveal direction="right">
-          <p className="eyebrow text-brand-gold">Find us</p>
-          <StaggerHeading text="In the Heart of Gujranwala" className="section-title text-white" />
-          <p className="mt-5 max-w-xl text-base leading-7 text-slate-300 md:text-lg">Visit Unique School System & Science Academy, DM Chapter G, Magnolia — easy to reach and ready to welcome your family.</p>
+          <p className="eyebrow">Find us</p>
+          <StaggerHeading text="In the Heart of Gujranwala" className="section-title" />
+          <p className="section-copy">Visit Unique School System & Science Academy, DM Chapter G, Magnolia — easy to reach and ready to welcome your family.</p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Button asChild variant="hero" size="xl"><a href={`https://www.google.com/maps/dir/?api=1&destination=${q}`} target="_blank" rel="noreferrer"><Navigation /> Get directions</a></Button>
-            <Button asChild variant="heroOutline" size="xl"><a href={`https://www.google.com/maps/search/?api=1&query=${q}`} target="_blank" rel="noreferrer"><MapPin /> Open in Maps</a></Button>
+            <Button asChild variant="premium" size="xl"><a href={`https://www.google.com/maps/dir/?api=1&destination=${q}`} target="_blank" rel="noreferrer"><Navigation /> Get directions</a></Button>
+            <Button asChild variant="premiumOutline" size="xl"><a href={`https://www.google.com/maps/search/?api=1&query=${q}`} target="_blank" rel="noreferrer"><MapPin /> Open in Maps</a></Button>
           </div>
         </SectionReveal>
         <SectionReveal direction="scale">
-          <div className="overflow-hidden rounded-2xl border border-white/10 shadow-2xl">
+          <div className="overflow-hidden rounded-2xl border border-border shadow-xl">
             <iframe title="Unique EdTech DM Chapter G, Magnolia location map" src={`https://www.google.com/maps?q=${q}&output=embed`} className="aspect-[4/3] w-full" loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
           </div>
         </SectionReveal>
