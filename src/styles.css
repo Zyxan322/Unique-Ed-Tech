@@ -2,6 +2,22 @@
 @source "../src";
 @import "tw-animate-css";
 
+@font-face {
+  font-family: "Manrope";
+  src: url("./assets/Manrope-latin.woff2") format("woff2");
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Sora";
+  src: url("./assets/Sora-latin.woff2") format("woff2");
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+}
+
 @custom-variant dark (&:is(.dark *));
 
 /*
@@ -232,7 +248,6 @@
   transform: perspective(1100px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
   box-shadow: 0 10px 30px color-mix(in oklab, var(--primary) 6%, transparent), 0 2px 8px rgba(201, 229, 255, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.9);
   transition: transform .48s cubic-bezier(.2,.8,.2,1), box-shadow .48s ease, border-color .48s ease;
-  will-change: transform;
 }
 
 .premium-card::before {
@@ -328,7 +343,8 @@
 .hero-particles span { position: absolute; border-radius: 9999px; background: color-mix(in oklab, var(--brand-gold) 70%, white); opacity: .35; filter: blur(.5px); animation: particle-float 12s ease-in-out infinite; transform: translate3d(0, calc(var(--hero-p) * -300px), 0); }
 @keyframes particle-float { 0%,100% { translate: 0 0; } 50% { translate: 14px -28px; } }
 @keyframes hero-enter { from { opacity: 0; filter: blur(8px); transform: translate3d(0,40px,-120px) rotateX(10deg); } }
-@keyframes depth-in { from { opacity: .35; transform: perspective(1400px) translate3d(0,60px,-90px) rotateX(7deg) scale(.95); } to { opacity: 1; transform: none; } }
+.parallax-media { transform: translate3d(0, var(--parallax-y, 0px), 0) scale(1.06); will-change: transform; }
+@keyframes depth-in { from { opacity: .45; transform: translate3d(0,32px,0) scale(.98); } to { opacity: 1; transform: none; } }
 @keyframes depth-out { to { opacity: .6; transform: perspective(1400px) translate3d(0,-30px,-60px) rotateX(-4deg) scale(.97); } }
 @keyframes img-drift { from { transform: translateY(-4%) scale(1.08); } to { transform: translateY(4%) scale(1.08); } }
 @supports (animation-timeline: view()) {
@@ -361,66 +377,66 @@
 .ar-r1 { animation: ar-r1 28s ease-in-out infinite; }
 
 @keyframes ar-r1 {
-  0%   { transform: translate(0px,    0px)   scaleY(1.00); }
-  18%  { transform: translate(135px, -52px)  scaleY(1.08); }
-  40%  { transform: translate(215px,  22px)  scaleY(0.93); }
-  62%  { transform: translate(142px,  72px)  scaleY(1.05); }
-  80%  { transform: translate( 55px, -26px)  scaleY(0.97); }
-  100% { transform: translate(0px,    0px)   scaleY(1.00); }
+  0%   { transform: translate3d(0px,    0px,   0) scaleY(1.00); }
+  18%  { transform: translate3d(135px, -52px,  0) scaleY(1.08); }
+  40%  { transform: translate3d(215px,  22px,  0) scaleY(0.93); }
+  62%  { transform: translate3d(142px,  72px,  0) scaleY(1.05); }
+  80%  { transform: translate3d( 55px, -26px,  0) scaleY(0.97); }
+  100% { transform: translate3d(0px,    0px,   0) scaleY(1.00); }
 }
 
 /* ══ Ribbon 2: Main Blue ══ 35s counter-diagonal */
 .ar-b1 { animation: ar-b1 35s ease-in-out infinite; }
 
 @keyframes ar-b1 {
-  0%   { transform: translate(   0px,   0px) scaleX(1.00); }
-  22%  { transform: translate(-162px, -68px) scaleX(1.07); }
-  48%  { transform: translate(-235px,  38px) scaleX(0.94); }
-  72%  { transform: translate(-115px,  88px) scaleX(1.05); }
-  88%  { transform: translate( -42px, -18px) scaleX(0.98); }
-  100% { transform: translate(   0px,   0px) scaleX(1.00); }
+  0%   { transform: translate3d(   0px,   0px, 0) scaleX(1.00); }
+  22%  { transform: translate3d(-162px, -68px, 0) scaleX(1.07); }
+  48%  { transform: translate3d(-235px,  38px, 0) scaleX(0.94); }
+  72%  { transform: translate3d(-115px,  88px, 0) scaleX(1.05); }
+  88%  { transform: translate3d( -42px, -18px, 0) scaleX(0.98); }
+  100% { transform: translate3d(   0px,   0px, 0) scaleX(1.00); }
 }
 
 /* ══ Ribbon 3: Secondary Red ══ 23s slow diagonal */
 .ar-r2 { animation: ar-r2 23s ease-in-out infinite; }
 
 @keyframes ar-r2 {
-  0%   { transform: translate(   0px,   0px); }
-  30%  { transform: translate(-115px, -58px) scaleY(1.07); }
-  60%  { transform: translate(  88px, -84px) scaleY(0.93); }
-  100% { transform: translate(   0px,   0px); }
+  0%   { transform: translate3d(   0px,   0px, 0); }
+  30%  { transform: translate3d(-115px, -58px, 0) scaleY(1.07); }
+  60%  { transform: translate3d(  88px, -84px, 0) scaleY(0.93); }
+  100% { transform: translate3d(   0px,   0px, 0); }
 }
 
 /* ══ Ribbon 4: Secondary Blue ══ 30s upper drift */
 .ar-b2 { animation: ar-b2 30s ease-in-out infinite; }
 
 @keyframes ar-b2 {
-  0%   { transform: translate(   0px,  0px); }
-  28%  { transform: translate(-145px, 58px); }
-  58%  { transform: translate(  68px, 92px); }
-  80%  { transform: translate(  32px, 22px); }
-  100% { transform: translate(   0px,  0px); }
+  0%   { transform: translate3d(   0px,  0px, 0); }
+  28%  { transform: translate3d(-145px, 58px, 0); }
+  58%  { transform: translate3d(  68px, 92px, 0); }
+  80%  { transform: translate3d(  32px, 22px, 0); }
+  100% { transform: translate3d(   0px,  0px, 0); }
 }
 
 /* ══ Ribbon 5: Blended Center ══ 42s figure-eight */
 .ar-blend { animation: ar-blend 42s ease-in-out infinite; }
 
 @keyframes ar-blend {
-  0%   { transform: translate(   0px,   0px) scale(1.00); }
-  25%  { transform: translate(  92px, -68px) scale(1.06); }
-  50%  { transform: translate( -72px, -48px) scale(0.95); }
-  75%  { transform: translate(-115px,  58px) scale(1.04); }
-  100% { transform: translate(   0px,   0px) scale(1.00); }
+  0%   { transform: translate3d(   0px,   0px, 0) scale(1.00); }
+  25%  { transform: translate3d(  92px, -68px, 0) scale(1.06); }
+  50%  { transform: translate3d( -72px, -48px, 0) scale(0.95); }
+  75%  { transform: translate3d(-115px,  58px, 0) scale(1.04); }
+  100% { transform: translate3d(   0px,   0px, 0) scale(1.00); }
 }
 
 /* ══ Ribbon 6: Atmospheric Wash ══ 50s background drift */
 .ar-atm { animation: ar-atm 50s ease-in-out infinite; }
 
 @keyframes ar-atm {
-  0%   { transform: translate(   0px,   0px) scale(1.00); }
-  33%  { transform: translate( 115px,  58px) scale(1.04); }
-  66%  { transform: translate( -92px, -38px) scale(0.97); }
-  100% { transform: translate(   0px,   0px) scale(1.00); }
+  0%   { transform: translate3d(   0px,   0px, 0) scale(1.00); }
+  33%  { transform: translate3d( 115px,  58px, 0) scale(1.04); }
+  66%  { transform: translate3d( -92px, -38px, 0) scale(0.97); }
+  100% { transform: translate3d(   0px,   0px, 0) scale(1.00); }
 }
 
 /* Reduced motion accessibility */

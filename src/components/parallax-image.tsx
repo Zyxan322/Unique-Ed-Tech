@@ -7,17 +7,31 @@ export function ParallaxImage({ src, alt, className }: { src: string; alt: strin
     const image = ref.current;
     if (!image || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let frame = 0;
+    let active = false;
     const update = () => {
       frame = 0;
       const rect = image.getBoundingClientRect();
       if (rect.bottom < 0 || rect.top > window.innerHeight) return;
       const progress = (rect.top + rect.height / 2 - window.innerHeight / 2) / window.innerHeight;
-      image.style.setProperty("--parallax-y", `${Math.max(-36, Math.min(36, progress * -44))}px`);
+      image.style.setProperty("--parallax-y", `${Math.max(-36, Math.min(36, progress * -44)).toFixed(1)}px`);
     };
-    const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
-    update();
+    const onScroll = () => {
+      if (active && !frame) frame = requestAnimationFrame(update);
+    };
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        active = Boolean(entry?.isIntersecting);
+        if (active && !frame) frame = requestAnimationFrame(update);
+      },
+      { rootMargin: "150px 0px" },
+    );
+    observer.observe(image);
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => { window.removeEventListener("scroll", onScroll); if (frame) cancelAnimationFrame(frame); };
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
   }, []);
-  return <img ref={ref} src={src} alt={alt} width={1536} height={1024} loading="lazy" className={cn("parallax-media", className)} />;
+  return <img ref={ref} src={src} alt={alt} width={1024} height={683} loading="lazy" decoding="async" className={cn("parallax-media", className)} />;
 }

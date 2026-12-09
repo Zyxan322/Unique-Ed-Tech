@@ -37,7 +37,7 @@ export function YouTubeSection() {
               <SectionReveal key={id} delay={i * 80}>
                 <TiltCard className={`overflow-hidden rounded-xl border bg-primary-foreground/5 ${id === active ? "border-brand-gold" : "border-primary-foreground/15"}`}>
                   <button type="button" onClick={() => setActive(id)} aria-label={`Play video ${i + 1}`} className="card-media relative block w-full">
-                    <img src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`} alt={`Unique EdTech video ${i + 1}`} loading="lazy" width={480} height={360} className="aspect-video w-full object-cover" />
+                    <img src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`} alt={`Unique EdTech video ${i + 1}`} loading="lazy" decoding="async" width={480} height={360} className="aspect-video w-full object-cover" />
                     <span className="absolute inset-0 grid place-items-center bg-foreground/25"><span className="grid size-10 place-items-center rounded-full bg-brand-red text-primary-foreground shadow-lg"><Play className="size-4 fill-current" /></span></span>
                   </button>
                 </TiltCard>

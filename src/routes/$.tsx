@@ -17,4 +17,4 @@ export const Route = createFileRoute("/$")({
   component: CatchAllPage,
 });
 
-function CatchAllPage(){const {root,child,detail}=Route.useRouteContext(); const itemTitle=child ? child.replaceAll("-"," ").replace(/\b\w/g,c=>c.toUpperCase()) : undefined; return <ContentPage detail={detail} kind={root} itemTitle={itemTitle}/>;}
+function CatchAllPage(){const {root,child,detail}=Route.useRouteContext(); const itemTitle=child ? child.replaceAll("-"," ").replace(/\b\w/g,(c:string)=>c.toUpperCase()) : undefined; return <ContentPage detail={detail} kind={root} itemTitle={itemTitle}/>;}

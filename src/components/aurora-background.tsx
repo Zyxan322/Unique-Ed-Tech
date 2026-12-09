@@ -20,6 +20,7 @@ export const AuroraBackground = memo(function AuroraBackground() {
     <div
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 -z-50 overflow-hidden select-none"
+      style={{ contain: "strict" }}
     >
       {/* Pure white canvas */}
       <div className="absolute inset-0 bg-white" />
@@ -29,6 +30,7 @@ export const AuroraBackground = memo(function AuroraBackground() {
         className="absolute inset-0 w-full h-full"
         viewBox="0 0 1440 900"
         preserveAspectRatio="xMidYMid slice"
+        shapeRendering="optimizeSpeed"
         xmlns="http://www.w3.org/2000/svg"
       >
         <defs>
