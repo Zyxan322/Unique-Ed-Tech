@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { gsap } from "@/lib/gsap";
 import { cn } from "@/lib/utils";
 
 type RevealDirection = "up" | "down" | "left" | "right" | "scale" | "clip" | "curtain";
@@ -15,61 +16,54 @@ export function SectionReveal({
   direction?: RevealDirection;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
 
   useEffect(() => {
     const node = ref.current;
-    if (!node) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setVisible(true);
-      return;
-    }
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry?.isIntersecting) {
-          setVisible(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.08, rootMargin: "48px 0px" },
-    );
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
+    if (!node || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-  const hidden = {
-    up: "translate-y-7 opacity-0",
-    down: "-translate-y-7 opacity-0",
-    left: "translate-x-8 opacity-0",
-    right: "-translate-x-8 opacity-0",
-    scale: "scale-[.96] opacity-0",
-    clip: "scale-[1.03] opacity-0 [clip-path:inset(10%_0%_0%_0%_round_1rem)]",
-    curtain: "scale-[1.05] opacity-0 [clip-path:inset(0%_14%_0%_0%_round_1rem)]",
-  }[direction];
+    const fromVars: gsap.TweenVars = {
+      up: { y: 36, opacity: 0 },
+      down: { y: -36, opacity: 0 },
+      left: { x: 40, opacity: 0 },
+      right: { x: -40, opacity: 0 },
+      scale: { scale: 0.94, opacity: 0 },
+      clip: { scale: 1.12, opacity: 0, clipPath: "inset(12% 0% 0% 0% round 1rem)" },
+      curtain: { scale: 1.12, opacity: 0, clipPath: "inset(0% 16% 0% 0% round 1rem)" },
+    }[direction];
 
-  const shown =
-    direction === "clip" || direction === "curtain"
-      ? "scale-100 opacity-100 [clip-path:inset(0%_0%_0%_0%_round_1rem)]"
-      : "translate-x-0 translate-y-0 scale-100 opacity-100";
+    const isMask = direction === "clip" || direction === "curtain";
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(node, fromVars, {
+        x: 0,
+        y: 0,
+        scale: 1,
+        opacity: 1,
+        ...(isMask ? { clipPath: "inset(0% 0% 0% 0% round 1rem)" } : {}),
+        duration: isMask ? 1.15 : 0.9,
+        delay: delay / 1000,
+        ease: "power3.out",
+        clearProps: "transform",
+        scrollTrigger: {
+          trigger: node,
+          start: "top 88%",
+          toggleActions: "play none none reverse",
+        },
+      });
+    }, ref);
+
+    return () => ctx.revert();
+  }, [delay, direction]);
 
   return (
-    <div
-      ref={ref}
-      style={{ transitionDelay: visible ? `${delay}ms` : "0ms" }}
-      className={cn(
-        "transition-[transform,opacity,clip-path] duration-700 ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transform-none motion-reduce:transition-none",
-        visible ? shown : hidden,
-        className,
-      )}
-    >
+    <div ref={ref} className={cn(className)}>
       {children}
     </div>
   );
 }
 
 /**
- * Lightweight word-by-word staggered reveal for editorial headings.
- * Runs once via IntersectionObserver — zero scroll-event overhead.
+ * Word-by-word staggered reveal powered by GSAP ScrollTrigger.
  */
 export function StaggerHeading({
   text,
@@ -81,27 +75,36 @@ export function StaggerHeading({
   as?: "h1" | "h2" | "h3";
 }) {
   const ref = useRef<HTMLHeadingElement>(null);
-  const [visible, setVisible] = useState(false);
 
   useEffect(() => {
     const node = ref.current;
-    if (!node) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setVisible(true);
-      return;
-    }
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry?.isIntersecting) {
-          setVisible(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.15, rootMargin: "40px 0px" },
-    );
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
+    if (!node || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const wordSpans = node.querySelectorAll<HTMLElement>("[data-word]");
+    if (!wordSpans.length) return;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        wordSpans,
+        { yPercent: 110, opacity: 0 },
+        {
+          yPercent: 0,
+          opacity: 1,
+          duration: 0.85,
+          stagger: 0.055,
+          ease: "power3.out",
+          clearProps: "transform",
+          scrollTrigger: {
+            trigger: node,
+            start: "top 88%",
+            toggleActions: "play none none reverse",
+          },
+        },
+      );
+    }, ref);
+
+    return () => ctx.revert();
+  }, [text]);
 
   const words = text.split(" ");
 
@@ -109,14 +112,7 @@ export function StaggerHeading({
     <Tag ref={ref} className={className} aria-label={text}>
       {words.map((word, index) => (
         <span key={`${word}-${index}`} className="inline-block overflow-hidden align-bottom">
-          <span
-            aria-hidden="true"
-            style={{ transitionDelay: visible ? `${Math.min(index * 45, 360)}ms` : "0ms" }}
-            className={cn(
-              "inline-block transition-[transform,opacity] duration-600 ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transform-none motion-reduce:opacity-100",
-              visible ? "translate-y-0 opacity-100" : "translate-y-[110%] opacity-0",
-            )}
-          >
+          <span aria-hidden="true" data-word="" className="inline-block">
             {word}
             {index < words.length - 1 ? "\u00A0" : ""}
           </span>
@@ -128,7 +124,7 @@ export function StaggerHeading({
 
 /**
  * Character-by-character CSS-driven masked reveal for the Hero headline.
- * Animates immediately on mount via pure CSS keyframes (no JS scroll/observer delay).
+ * Animates immediately on mount via pure CSS keyframes (instant LCP).
  */
 export function SplitCharHeading({
   text,
@@ -169,12 +165,12 @@ export function SplitCharHeading({
 }
 
 /**
- * Smooth GPU-friendly count-up for verified school figures.
+ * Smooth GSAP ScrollTrigger count-up for verified school figures.
  */
 export function AnimatedCounter({
   value,
   suffix = "",
-  duration = 900,
+  duration = 1.1,
 }: {
   value: number;
   suffix?: string;
@@ -187,28 +183,22 @@ export function AnimatedCounter({
     const node = ref.current;
     if (!node || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    let raf = 0;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry?.isIntersecting) return;
-        observer.disconnect();
-        const start = performance.now();
-        const step = (now: number) => {
-          const t = Math.min(1, (now - start) / duration);
-          const eased = 1 - Math.pow(1 - t, 3);
-          setDisplay(Math.round(eased * value));
-          if (t < 1) raf = requestAnimationFrame(step);
-        };
-        setDisplay(0);
-        raf = requestAnimationFrame(step);
-      },
-      { threshold: 0.25 },
-    );
-    observer.observe(node);
-    return () => {
-      observer.disconnect();
-      if (raf) cancelAnimationFrame(raf);
-    };
+    const counter = { val: 0 };
+    const ctx = gsap.context(() => {
+      gsap.to(counter, {
+        val: value,
+        duration,
+        ease: "power2.out",
+        onUpdate: () => setDisplay(Math.round(counter.val)),
+        scrollTrigger: {
+          trigger: node,
+          start: "top 90%",
+          once: true,
+        },
+      });
+    }, ref);
+
+    return () => ctx.revert();
   }, [value, duration]);
 
   return (

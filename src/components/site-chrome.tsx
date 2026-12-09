@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { AppLink } from "@/components/app-link";
 import { SectionReveal } from "@/components/section-reveal";
 import { AuroraBackground } from "@/components/aurora-background";
+import { ScrollTrigger } from "@/lib/gsap";
 import logo from "@/assets/logo-256.webp";
 
 const nav = [
@@ -46,7 +47,11 @@ export function SiteChrome({ children }: { children: ReactNode }) {
       if (raf) cancelAnimationFrame(raf);
     };
   }, []);
-  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    setOpen(false);
+    const timer = window.setTimeout(() => ScrollTrigger.refresh(), 160);
+    return () => window.clearTimeout(timer);
+  }, [pathname]);
   return <div className="relative min-h-dvh bg-transparent text-foreground">
     <AuroraBackground />
     <header className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${scrolled || pathname !== "/" ? "border-b border-border/80 bg-background/85 shadow-sm backdrop-blur-xl" : "bg-background/70 backdrop-blur-md"}`}>
