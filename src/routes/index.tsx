@@ -62,7 +62,7 @@ function HomePage() {
           muted
           loop
           playsInline
-          preload="auto"
+          preload="metadata"
           className="absolute inset-0 h-full w-full object-cover"
         />
       </div>
@@ -75,7 +75,7 @@ function HomePage() {
         <div className="reveal-up max-w-3xl">
           <p className="mb-5 text-xs font-bold uppercase tracking-[.22em] text-brand-gold">Unique EdTech · DM Chapter G, Magnolia</p>
           <p className="mb-4 text-sm font-semibold uppercase tracking-[.18em] text-primary-foreground/80">Where Learning Becomes Limitless</p>
-          <h1 className="text-5xl font-extrabold leading-[1.04] md:text-7xl lg:text-[82px]">Welcome to Unique EdTech.</h1>
+          <h1 className="text-4xl font-extrabold leading-[1.06] sm:text-5xl md:text-7xl lg:text-[82px]">Welcome to Unique EdTech.</h1>
           <p className="mt-7 max-w-2xl text-base leading-7 text-primary-foreground/90 md:text-lg">
             A premier campus where academic excellence, future-ready technology, STEM, and character development flourish together.
           </p>

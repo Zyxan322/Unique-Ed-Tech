@@ -11,6 +11,7 @@ const dark = { background: "var(--footer)" };
 
 export function YouTubeSection() {
   const [active, setActive] = useState(videos[0]!);
+  const [playing, setPlaying] = useState(false);
   return (
     <section id="youtube" style={dark} className="fog-section relative overflow-hidden py-24 text-primary-foreground md:py-32">
       <div aria-hidden className="pointer-events-none absolute -left-40 top-10 size-[28rem] rounded-full bg-brand-red/20 blur-3xl" />
@@ -29,14 +30,25 @@ export function YouTubeSection() {
         <div className="mt-12 grid gap-6 lg:grid-cols-[1.6fr_1fr]">
           <SectionReveal direction="scale">
             <div className="overflow-hidden rounded-2xl border border-primary-foreground/15 shadow-2xl">
-              <iframe key={active} className="aspect-video w-full" src={`https://www.youtube-nocookie.com/embed/${active}?rel=0`} title="Unique EdTech video" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen />
+              {playing ? (
+                <iframe key={active} className="aspect-video w-full" src={`https://www.youtube-nocookie.com/embed/${active}?rel=0&autoplay=1`} title="Unique EdTech video" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen />
+              ) : (
+                <button type="button" onClick={() => setPlaying(true)} aria-label="Play featured Unique EdTech video" className="group relative block aspect-video w-full overflow-hidden bg-black text-left">
+                  <img src={`https://i.ytimg.com/vi/${active}/hqdefault.jpg`} alt="Unique EdTech featured video" loading="lazy" decoding="async" width={480} height={360} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                  <span className="absolute inset-0 grid place-items-center bg-foreground/25 transition-colors group-hover:bg-foreground/15">
+                    <span className="grid size-16 place-items-center rounded-full bg-brand-red text-primary-foreground shadow-2xl transition-transform duration-300 group-hover:scale-110">
+                      <Play className="size-7 translate-x-0.5 fill-current" />
+                    </span>
+                  </span>
+                </button>
+              )}
             </div>
           </SectionReveal>
           <div className="grid grid-cols-2 gap-4 content-start">
             {videos.map((id, i) => (
               <SectionReveal key={id} delay={i * 80}>
                 <TiltCard className={`overflow-hidden rounded-xl border bg-primary-foreground/5 ${id === active ? "border-brand-gold" : "border-primary-foreground/15"}`}>
-                  <button type="button" onClick={() => setActive(id)} aria-label={`Play video ${i + 1}`} className="card-media relative block w-full">
+                  <button type="button" onClick={() => { setActive(id); setPlaying(true); }} aria-label={`Play video ${i + 1}`} className="card-media relative block w-full">
                     <img src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`} alt={`Unique EdTech video ${i + 1}`} loading="lazy" decoding="async" width={480} height={360} className="aspect-video w-full object-cover" />
                     <span className="absolute inset-0 grid place-items-center bg-foreground/25"><span className="grid size-10 place-items-center rounded-full bg-brand-red text-primary-foreground shadow-lg"><Play className="size-4 fill-current" /></span></span>
                   </button>
