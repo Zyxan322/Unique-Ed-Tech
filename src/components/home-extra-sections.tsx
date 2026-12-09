@@ -99,19 +99,20 @@ const MAP_QUERY = "Unique School System DM Chapter G Magnolia Gujranwala";
 export function LocationSection() {
   const q = encodeURIComponent(MAP_QUERY);
   return (
-    <section className="fog-section py-24 md:py-32">
+    <section className="relative bg-[#0E1320] py-24 text-slate-100 md:py-32">
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent" />
       <div className="mx-auto grid max-w-7xl items-center gap-12 px-6 lg:grid-cols-[.9fr_1.1fr]">
         <SectionReveal direction="right">
-          <p className="eyebrow">Find us</p>
-          <StaggerHeading text="In the Heart of Gujranwala" className="section-title" />
-          <p className="section-copy">Visit Unique School System & Science Academy, DM Chapter G, Magnolia — easy to reach and ready to welcome your family.</p>
+          <p className="eyebrow text-brand-gold">Find us</p>
+          <StaggerHeading text="In the Heart of Gujranwala" className="section-title text-white" />
+          <p className="mt-5 max-w-xl text-base leading-7 text-slate-300 md:text-lg">Visit Unique School System & Science Academy, DM Chapter G, Magnolia — easy to reach and ready to welcome your family.</p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Button asChild variant="premium" size="xl"><a href={`https://www.google.com/maps/dir/?api=1&destination=${q}`} target="_blank" rel="noreferrer"><Navigation /> Get directions</a></Button>
-            <Button asChild variant="premiumOutline" size="xl"><a href={`https://www.google.com/maps/search/?api=1&query=${q}`} target="_blank" rel="noreferrer"><MapPin /> Open in Maps</a></Button>
+            <Button asChild variant="hero" size="xl"><a href={`https://www.google.com/maps/dir/?api=1&destination=${q}`} target="_blank" rel="noreferrer"><Navigation /> Get directions</a></Button>
+            <Button asChild variant="heroOutline" size="xl"><a href={`https://www.google.com/maps/search/?api=1&query=${q}`} target="_blank" rel="noreferrer"><MapPin /> Open in Maps</a></Button>
           </div>
         </SectionReveal>
         <SectionReveal direction="scale">
-          <div className="overflow-hidden rounded-2xl border border-border shadow-xl">
+          <div className="overflow-hidden rounded-2xl border border-white/10 shadow-2xl">
             <iframe title="Unique EdTech DM Chapter G, Magnolia location map" src={`https://www.google.com/maps?q=${q}&output=embed`} className="aspect-[4/3] w-full" loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
           </div>
         </SectionReveal>
