@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { ResponsiveImage } from "@/components/responsive-image";
 import { cn } from "@/lib/utils";
 
 export function ParallaxImage({ src, alt, className }: { src: string; alt: string; className?: string }) {
@@ -39,5 +40,5 @@ export function ParallaxImage({ src, alt, className }: { src: string; alt: strin
       if (frame) cancelAnimationFrame(frame);
     };
   }, []);
-  return <img ref={ref} src={src} alt={alt} width={1024} height={683} loading="lazy" decoding="async" className={cn("parallax-media", className)} />;
+  return <ResponsiveImage ref={ref} src={src} alt={alt} width={1024} height={683} sizes="100vw" loading="lazy" className={cn("parallax-media", className)} />;
 }

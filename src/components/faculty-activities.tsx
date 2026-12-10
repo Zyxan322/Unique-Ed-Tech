@@ -4,6 +4,7 @@ import { AppLink } from "@/components/app-link";
 import { SectionReveal, StaggerHeading } from "@/components/section-reveal";
 import { TiltCard } from "@/components/tilt-card";
 import { Button } from "@/components/ui/button";
+import { ResponsiveImage } from "@/components/responsive-image";
 import {
   activityCategories,
   dailyActivities,
@@ -29,13 +30,13 @@ export function FacultyDirectorySection() {
             <div className="grid items-center gap-10 rounded-3xl border border-border/80 bg-background/92 p-6 shadow-sm md:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] md:gap-12 md:p-10">
               <div className="mx-auto w-full max-w-xs overflow-hidden rounded-2xl border border-border/70 shadow-md">
                 {leadershipProfile.photo && (
-                  <img
+                  <ResponsiveImage
                     src={leadershipProfile.photo}
                     alt={`${leadershipProfile.name}, ${leadershipProfile.designation}`}
                     width={768}
                     height={960}
+                    sizes="(min-width: 768px) 256px, 100vw"
                     loading="lazy"
-                    decoding="async"
                     className="aspect-[4/5] w-full object-cover object-top"
                   />
                 )}
@@ -114,13 +115,13 @@ export function FacultyDirectorySection() {
                     <div className="flex items-start justify-between gap-4">
                       <div className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-2xl border border-border bg-brand-soft/60 text-primary">
                         {member.photo ? (
-                          <img
+                          <ResponsiveImage
                             src={member.photo}
                             alt={member.name}
                             width={56}
                             height={56}
+                            sizes="56px"
                             loading="lazy"
-                            decoding="async"
                             className="h-full w-full object-cover"
                           />
                         ) : (
@@ -231,13 +232,13 @@ export function DailyActivitiesSection() {
             <SectionReveal key={activity.id} delay={(index % 3) * 80}>
               <TiltCard className="flex h-full flex-col overflow-hidden rounded-2xl border border-border/80 bg-background/92">
                 <div className="card-media relative aspect-[16/10] overflow-hidden">
-                  <img
+                  <ResponsiveImage
                     src={activity.image}
                     alt={activity.name}
                     width={1024}
                     height={683}
+                    sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                     loading="lazy"
-                    decoding="async"
                     className="h-full w-full object-cover"
                   />
                   <span className="absolute left-4 top-4 rounded-full bg-primary/90 px-3 py-1 text-[11px] font-bold text-primary-foreground shadow-sm">

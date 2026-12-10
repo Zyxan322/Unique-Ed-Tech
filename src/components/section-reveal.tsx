@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { gsap } from "@/lib/gsap";
 import { cn } from "@/lib/utils";
 
 type RevealDirection = "up" | "down" | "left" | "right" | "scale" | "clip" | "curtain";
@@ -21,7 +20,9 @@ export function SectionReveal({
     const node = ref.current;
     if (!node || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    const fromVars: gsap.TweenVars = {
+    let cancelled = false;
+    let revertContext: (() => void) | undefined;
+    const fromVars = {
       up: { y: 36, opacity: 0 },
       down: { y: -36, opacity: 0 },
       left: { x: 40, opacity: 0 },
@@ -33,26 +34,33 @@ export function SectionReveal({
 
     const isMask = direction === "clip" || direction === "curtain";
 
-    const ctx = gsap.context(() => {
-      gsap.fromTo(node, fromVars, {
-        x: 0,
-        y: 0,
-        scale: 1,
-        opacity: 1,
-        ...(isMask ? { clipPath: "inset(0% 0% 0% 0% round 1rem)" } : {}),
-        duration: isMask ? 1.15 : 0.9,
-        delay: delay / 1000,
-        ease: "power3.out",
-        clearProps: "transform",
-        scrollTrigger: {
-          trigger: node,
-          start: "top 88%",
-          toggleActions: "play none none reverse",
-        },
-      });
-    }, ref);
+    import("@/lib/gsap").then(({ gsap }) => {
+      if (cancelled || !node.isConnected) return;
+      const ctx = gsap.context(() => {
+        gsap.fromTo(node, fromVars, {
+          x: 0,
+          y: 0,
+          scale: 1,
+          opacity: 1,
+          ...(isMask ? { clipPath: "inset(0% 0% 0% 0% round 1rem)" } : {}),
+          duration: isMask ? 1.15 : 0.9,
+          delay: delay / 1000,
+          ease: "power3.out",
+          clearProps: "transform",
+          scrollTrigger: {
+            trigger: node,
+            start: "top 88%",
+            toggleActions: "play none none reverse",
+          },
+        });
+      }, ref);
+      revertContext = () => ctx.revert();
+    });
 
-    return () => ctx.revert();
+    return () => {
+      cancelled = true;
+      revertContext?.();
+    };
   }, [delay, direction]);
 
   return (
@@ -83,27 +91,36 @@ export function StaggerHeading({
     const wordSpans = node.querySelectorAll<HTMLElement>("[data-word]");
     if (!wordSpans.length) return;
 
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        wordSpans,
-        { yPercent: 110, opacity: 0 },
-        {
-          yPercent: 0,
-          opacity: 1,
-          duration: 0.85,
-          stagger: 0.055,
-          ease: "power3.out",
-          clearProps: "transform",
-          scrollTrigger: {
-            trigger: node,
-            start: "top 88%",
-            toggleActions: "play none none reverse",
+    let cancelled = false;
+    let revertContext: (() => void) | undefined;
+    import("@/lib/gsap").then(({ gsap }) => {
+      if (cancelled || !node.isConnected) return;
+      const ctx = gsap.context(() => {
+        gsap.fromTo(
+          wordSpans,
+          { yPercent: 110, opacity: 0 },
+          {
+            yPercent: 0,
+            opacity: 1,
+            duration: 0.85,
+            stagger: 0.055,
+            ease: "power3.out",
+            clearProps: "transform",
+            scrollTrigger: {
+              trigger: node,
+              start: "top 88%",
+              toggleActions: "play none none reverse",
+            },
           },
-        },
-      );
-    }, ref);
+        );
+      }, ref);
+      revertContext = () => ctx.revert();
+    });
 
-    return () => ctx.revert();
+    return () => {
+      cancelled = true;
+      revertContext?.();
+    };
   }, [text]);
 
   const words = text.split(" ");
@@ -184,21 +201,30 @@ export function AnimatedCounter({
     if (!node || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const counter = { val: 0 };
-    const ctx = gsap.context(() => {
-      gsap.to(counter, {
-        val: value,
-        duration,
-        ease: "power2.out",
-        onUpdate: () => setDisplay(Math.round(counter.val)),
-        scrollTrigger: {
-          trigger: node,
-          start: "top 90%",
-          once: true,
-        },
-      });
-    }, ref);
+    let cancelled = false;
+    let revertContext: (() => void) | undefined;
+    import("@/lib/gsap").then(({ gsap }) => {
+      if (cancelled || !node.isConnected) return;
+      const ctx = gsap.context(() => {
+        gsap.to(counter, {
+          val: value,
+          duration,
+          ease: "power2.out",
+          onUpdate: () => setDisplay(Math.round(counter.val)),
+          scrollTrigger: {
+            trigger: node,
+            start: "top 90%",
+            once: true,
+          },
+        });
+      }, ref);
+      revertContext = () => ctx.revert();
+    });
 
-    return () => ctx.revert();
+    return () => {
+      cancelled = true;
+      revertContext?.();
+    };
   }, [value, duration]);
 
   return (

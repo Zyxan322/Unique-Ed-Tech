@@ -5,6 +5,8 @@ import { AppLink } from "@/components/app-link";
 import { HomepageSections } from "@/components/homepage-sections";
 import { SplitCharHeading } from "@/components/section-reveal";
 import { Button } from "@/components/ui/button";
+import heroPoster from "@/assets/hero-poster.webp";
+import heroVideo from "@/assets/hero-video.mp4?url";
 
 export const Route = createFileRoute("/")({
   head: () => ({ meta: [
@@ -15,7 +17,7 @@ export const Route = createFileRoute("/")({
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
   ], links: [
     { rel: "canonical", href: "/" },
-    { rel: "preload", href: "/hero-poster.webp", as: "image", type: "image/webp" },
+    { rel: "preload", href: heroPoster, as: "image", type: "image/webp", fetchPriority: "high" },
   ], scripts: [{ type: "application/ld+json", children: JSON.stringify({ "@context": "https://schema.org", "@type": "EducationalOrganization", name: "Unique EdTech — DM Chapter G, Magnolia", telephone: "+923004140855", email: "uniquedmchapter@gmail.com" }) }] }),
   component: HomePage,
 });
@@ -42,20 +44,33 @@ function HomePage() {
     return () => { window.removeEventListener("scroll", onScroll); if (raf) cancelAnimationFrame(raf); };
   }, []);
 
-  // Pause hero video when off-screen to free CPU/GPU during scrolling
+  // Start the large background video after the poster has had time to paint.
   useEffect(() => {
     const heroEl = heroRef.current;
     const videoEl = videoRef.current;
     if (!heroEl || !videoEl) return;
 
+    let startTimer = 0;
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry) return;
         if (entry.isIntersecting) {
-          videoEl.play().catch(() => {
-            // Autoplay policy fallback handled gracefully
-          });
+          if (!videoEl.src && !startTimer) {
+            startTimer = window.setTimeout(() => {
+              startTimer = 0;
+              videoEl.src = heroVideo;
+              videoEl.play().catch(() => {
+                // Autoplay policy fallback handled gracefully
+              });
+            }, 1200);
+          } else if (videoEl.src) {
+            videoEl.play().catch(() => {
+              // Autoplay policy fallback handled gracefully
+            });
+          }
         } else {
+          window.clearTimeout(startTimer);
+          startTimer = 0;
           videoEl.pause();
         }
       },
@@ -63,7 +78,10 @@ function HomePage() {
     );
 
     observer.observe(heroEl);
-    return () => observer.disconnect();
+    return () => {
+      window.clearTimeout(startTimer);
+      observer.disconnect();
+    };
   }, []);
 
   return <>
@@ -72,13 +90,11 @@ function HomePage() {
       <div className="hero-layer-bg absolute inset-0">
         <video
           ref={videoRef}
-          src="/hero-video.mp4"
-          poster="/hero-poster.webp"
-          autoPlay
+          poster={heroPoster}
           muted
           loop
           playsInline
-          preload="metadata"
+          preload="none"
           className="absolute inset-0 h-full w-full object-cover"
         />
       </div>

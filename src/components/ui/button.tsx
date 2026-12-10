@@ -5,15 +5,15 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium cursor-pointer transition-[color,background-color,border-color,box-shadow,transform] duration-300 ease-out focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
         default: "bg-primary text-primary-foreground shadow hover:bg-primary/90",
-        hero: "bg-brand-red text-primary-foreground shadow-xl shadow-brand-red/20 hover:-translate-y-1 hover:bg-primary",
+        hero: "cta-button bg-brand-gold text-[#171717] shadow-lg shadow-brand-gold/20 hover:-translate-y-0.5 hover:scale-[1.02] hover:bg-[#E8C75A] hover:shadow-xl hover:shadow-brand-gold/30 active:scale-[.99]",
         heroOutline: "border border-primary-foreground/50 bg-primary-foreground/10 text-primary-foreground backdrop-blur-md hover:-translate-y-1 hover:bg-primary-foreground hover:text-primary",
-        premium: "bg-primary text-primary-foreground shadow-lg shadow-primary/15 hover:-translate-y-1 hover:bg-brand-red",
-        premiumOutline: "border border-primary bg-background text-primary hover:-translate-y-1 hover:bg-primary hover:text-primary-foreground",
+        premium: "cta-button bg-brand-gold text-[#171717] shadow-lg shadow-brand-gold/20 hover:-translate-y-0.5 hover:scale-[1.02] hover:bg-[#E8C75A] hover:shadow-xl hover:shadow-brand-gold/30 active:scale-[.99]",
+        premiumOutline: "cta-button border border-brand-gold/70 bg-background text-[#171717] shadow-sm hover:-translate-y-0.5 hover:scale-[1.02] hover:border-brand-gold hover:bg-brand-gold hover:text-[#171717] hover:shadow-lg hover:shadow-brand-gold/20 active:scale-[.99]",
         destructive: "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
         outline:
           "border border-input bg-background shadow-sm hover:bg-accent hover:text-accent-foreground",

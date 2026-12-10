@@ -1,25 +1,85 @@
 import { useRouterState } from "@tanstack/react-router";
-import { ArrowRight, ChevronUp, Globe, Mail, MapPin, Menu, MessageCircle, Phone, X } from "lucide-react";
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Button } from "@/components/ui/button";
+import {
+  ArrowRight,
+  ChevronDown,
+  ChevronUp,
+  Globe,
+  Mail,
+  MapPin,
+  Menu,
+  MessageCircle,
+  Phone,
+  X,
+} from "lucide-react";
+import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { AppLink } from "@/components/app-link";
-import { SectionReveal } from "@/components/section-reveal";
 import { AuroraBackground } from "@/components/aurora-background";
-import { ScrollTrigger } from "@/lib/gsap";
+import { SectionReveal } from "@/components/section-reveal";
+import { Button } from "@/components/ui/button";
 import logo from "@/assets/logo-256.webp";
 
-const nav = [
-  ["Home", "/"], ["About", "/about"], ["Academics", "/academics"], ["Programs", "/programs"],
-  ["Campus", "/campus-life"], ["Admissions", "/admissions"], ["Activities", "/activities"],
-  ["Faculty", "/faculty"], ["Gallery", "/gallery"], ["Resources", "/resources"], ["Contact", "/contact"],
-] as const;
+type SubLink = { label: string; href: string };
+type NavItem = { label: string; href: string; children?: readonly SubLink[] };
+
+const nav: readonly NavItem[] = [
+  { label: "Home", href: "/" },
+  { label: "About", href: "/about" },
+  {
+    label: "Academics",
+    href: "/academics",
+    children: [
+      { label: "Play Group", href: "/academics/play-group" },
+      { label: "Nursery", href: "/academics/nursery" },
+      { label: "Prep", href: "/academics/prep" },
+      ...Array.from({ length: 9 }, (_, index) => ({
+        label: `Grade ${index + 1}`,
+        href: `/academics/grade-${index + 1}`,
+      })),
+    ],
+  },
+  {
+    label: "Programs",
+    href: "/programs",
+    children: [
+      { label: "Information Technology", href: "/programs/information-technology" },
+      { label: "Computer Science", href: "/programs/computer-science" },
+      { label: "Coding", href: "/programs/coding" },
+      { label: "Robotics", href: "/programs/robotics" },
+      { label: "Artificial Intelligence", href: "/programs/artificial-intelligence" },
+      { label: "STEM", href: "/programs/stem" },
+      { label: "Digital Literacy", href: "/programs/digital-literacy" },
+      { label: "Creative Design", href: "/programs/creative-design" },
+    ],
+  },
+  { label: "Campus", href: "/campus-life" },
+  {
+    label: "Admissions",
+    href: "/admissions",
+    children: [
+      { label: "Admissions Process", href: "/admissions/process" },
+      { label: "Apply Now", href: "/admissions/apply" },
+      { label: "Book a Visit", href: "/admissions/book-visit" },
+      { label: "FAQs", href: "/admissions/faq" },
+    ],
+  },
+  { label: "Activities", href: "/activities" },
+  { label: "Faculty", href: "/faculty" },
+  { label: "Gallery", href: "/gallery" },
+  { label: "Resources", href: "/resources" },
+  { label: "Contact", href: "/contact" },
+];
 
 export function SiteChrome({ children }: { children: ReactNode }) {
-  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
   const [open, setOpen] = useState(false);
+  const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
   const scrolledRef = useRef(false);
   const progressBarRef = useRef<HTMLDivElement>(null);
+  const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
+  const mobileCloseButtonRef = useRef<HTMLButtonElement>(null);
+  const mobileDialogRef = useRef<HTMLDivElement>(null);
+  const desktopTriggerRefs = useRef(new Map<string, HTMLButtonElement>());
 
   useEffect(() => {
     let raf = 0;
@@ -47,54 +107,350 @@ export function SiteChrome({ children }: { children: ReactNode }) {
       if (raf) cancelAnimationFrame(raf);
     };
   }, []);
+
   useEffect(() => {
     setOpen(false);
-    const timer = window.setTimeout(() => ScrollTrigger.refresh(), 160);
-    return () => window.clearTimeout(timer);
+    setOpenMenu(null);
   }, [pathname]);
-  return <div className="relative min-h-dvh bg-transparent text-foreground">
-    <AuroraBackground />
-    <header className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${scrolled || pathname !== "/" ? "border-b border-border/80 bg-background/85 shadow-sm backdrop-blur-xl" : "bg-background/70 backdrop-blur-md"}`}>
-      <div ref={progressBarRef} className="scroll-progress" style={{ transform: "scaleX(0)" }} />
-      <div className={`mx-auto grid max-w-[1480px] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 transition-all md:px-6 ${scrolled ? "h-[70px]" : "h-[82px]"}`}>
-        <AppLink href="/" aria-label="Unique EdTech home" className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-2xl border border-border bg-background p-1 shadow-sm transition-transform hover:scale-105">
-          <img src={logo} alt="Unique EdTech School System crest" width={58} height={58} decoding="async" className="h-full w-full object-contain" />
-        </AppLink>
-        <nav aria-label="Primary navigation" className="hidden min-w-0 items-center justify-center gap-4 xl:flex 2xl:gap-6">
-          {nav.map(([label, to]) => <AppLink key={to} href={to} activeOptions={{ exact: to === "/" }} className="whitespace-nowrap text-[12px] font-semibold text-foreground/75 transition-colors hover:text-brand-red data-[status=active]:text-brand-red">{label}</AppLink>)}
-        </nav>
-        <div className="flex shrink-0 items-center justify-end gap-2">
-          <Button asChild variant="premiumOutline" className="hidden h-10 lg:inline-flex"><AppLink href="/contact">Contact us</AppLink></Button>
-          <Button asChild variant="premium" className="h-10"><AppLink href="/admissions/apply">Apply <ArrowRight /></AppLink></Button>
-          <Button variant="ghost" size="icon" aria-label="Open navigation" onClick={() => setOpen(true)} className="min-h-11 min-w-11 xl:hidden"><Menu /></Button>
+
+  useEffect(() => {
+    if (!openMenu) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      desktopTriggerRefs.current.get(openMenu)?.focus();
+      setOpenMenu(null);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [openMenu]);
+
+  useEffect(() => {
+    if (!open) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    mobileCloseButtonRef.current?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setOpen(false);
+        mobileMenuButtonRef.current?.focus();
+        return;
+      }
+      if (event.key !== "Tab" || !mobileDialogRef.current) return;
+      const focusable = mobileDialogRef.current.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled])',
+      );
+      const first = focusable.item(0);
+      const last = focusable.item(focusable.length - 1);
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last?.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first?.focus();
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+
+  const handlePointerEnter = (event: PointerEvent<HTMLDivElement>, label: string) => {
+    if (event.pointerType === "mouse") setOpenMenu(label);
+  };
+
+  return (
+    <div className="relative min-h-dvh bg-transparent text-foreground">
+      <AuroraBackground />
+      <header className={`site-header fixed inset-x-0 top-0 z-50 ${scrolled ? "is-scrolled" : ""}`}>
+        <div
+          ref={progressBarRef}
+          className="scroll-progress"
+          style={{ transform: "scaleX(0)" }}
+        />
+        <div
+          className={`mx-auto grid max-w-[1480px] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 transition-[height] duration-300 md:px-6 ${
+            scrolled ? "h-[70px]" : "h-[82px]"
+          }`}
+        >
+          <AppLink
+            href="/"
+            aria-label="Unique EdTech home"
+            className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-2xl border border-white/15 bg-white p-1 shadow-sm transition-transform hover:scale-[1.03] focus-visible:outline-offset-4"
+          >
+            <img
+              src={logo}
+              alt="Unique EdTech School System crest"
+              width={58}
+              height={58}
+              decoding="async"
+              className="h-full w-full object-contain"
+            />
+          </AppLink>
+
+          <nav aria-label="Primary navigation" className="site-nav hidden min-w-0 items-center justify-center gap-2 xl:flex 2xl:gap-3">
+            {nav.map((item) => {
+              const menuId = `nav-menu-${item.label.toLowerCase()}`;
+              if (!item.children) {
+                return (
+                  <AppLink
+                    key={item.href}
+                    href={item.href}
+                    activeOptions={{ exact: item.href === "/" }}
+                    className="nav-link whitespace-nowrap text-[11px] font-semibold text-white/75 transition-colors hover:text-brand-gold data-[status=active]:text-brand-gold 2xl:text-xs"
+                  >
+                    {item.label}
+                  </AppLink>
+                );
+              }
+              const isOpen = openMenu === item.label;
+              return (
+                <div
+                  key={item.href}
+                  className="nav-group relative"
+                  onPointerEnter={(event) => handlePointerEnter(event, item.label)}
+                  onPointerLeave={(event) => {
+                    if (event.pointerType === "mouse") setOpenMenu(null);
+                  }}
+                  onFocus={() => setOpenMenu(item.label)}
+                >
+                  <div className="flex items-center">
+                    <AppLink
+                      href={item.href}
+                      className="nav-link whitespace-nowrap text-[11px] font-semibold text-white/75 transition-colors hover:text-brand-gold data-[status=active]:text-brand-gold 2xl:text-xs"
+                    >
+                      {item.label}
+                    </AppLink>
+                    <button
+                      ref={(node) => {
+                        if (node) desktopTriggerRefs.current.set(item.label, node);
+                        else desktopTriggerRefs.current.delete(item.label);
+                      }}
+                      type="button"
+                      className="nav-menu-trigger ml-0.5 grid size-7 place-items-center rounded-md text-white/70 transition-colors hover:text-brand-gold focus-visible:text-brand-gold"
+                      aria-label={`${isOpen ? "Close" : "Open"} ${item.label} submenu`}
+                      aria-expanded={isOpen}
+                      aria-controls={menuId}
+                      onClick={() => setOpenMenu(isOpen ? null : item.label)}
+                    >
+                      <ChevronDown className={`size-3.5 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`} />
+                    </button>
+                  </div>
+                  {isOpen && (
+                    <div id={menuId} className="nav-dropdown" aria-label={`${item.label} pages`}>
+                      <AppLink href={item.href} className="nav-dropdown-root">
+                        Explore {item.label}
+                        <ArrowRight className="size-3.5" />
+                      </AppLink>
+                      <ul className={item.label === "Academics" || item.label === "Programs" ? "nav-dropdown-grid" : ""}>
+                        {item.children.map((child) => (
+                          <li key={child.href}>
+                            <AppLink href={child.href} className="nav-dropdown-link">
+                              {child.label}
+                              <ArrowRight className="size-3.5" />
+                            </AppLink>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </nav>
+
+          <div className="flex shrink-0 items-center justify-end gap-2">
+            <Button asChild variant="premiumOutline" className="hidden h-10 lg:inline-flex">
+              <AppLink href="/contact">Contact us</AppLink>
+            </Button>
+            <Button asChild variant="premium" className="h-10">
+              <AppLink href="/admissions/apply">
+                Apply <ArrowRight />
+              </AppLink>
+            </Button>
+            <Button
+              ref={mobileMenuButtonRef}
+              variant="ghost"
+              size="icon"
+              aria-label="Open navigation"
+              aria-expanded={open}
+              aria-controls="mobile-navigation"
+              onClick={() => setOpen(true)}
+              className="min-h-11 min-w-11 text-white hover:bg-white/10 hover:text-brand-gold xl:hidden"
+            >
+              <Menu />
+            </Button>
+          </div>
         </div>
-      </div>
-    </header>
-    {open && <div className="fixed inset-0 z-[60] bg-primary p-6 text-primary-foreground xl:hidden">
-      <div className="flex items-center justify-between"><img src={logo} alt="" width={64} height={64} className="h-16 w-16 rounded-2xl bg-background object-contain p-1" /><Button variant="ghost" size="icon" aria-label="Close navigation" onClick={() => setOpen(false)} className="min-h-11 min-w-11 text-primary-foreground hover:bg-primary-foreground/10"><X /></Button></div>
-      <nav aria-label="Mobile navigation" className="mt-10 grid grid-cols-2 gap-x-4 gap-y-6">{nav.map(([label, to]) => <AppLink key={to} href={to} className="font-display text-2xl font-bold">{label}</AppLink>)}</nav>
-      <div className="mt-10 flex gap-3"><Button asChild variant="hero"><AppLink href="/admissions/apply">Apply now</AppLink></Button><Button asChild variant="heroOutline"><AppLink href="/contact">Contact us</AppLink></Button></div>
-    </div>}
-    <main className="overflow-x-clip">{children}</main>
-    <footer className="premium-footer text-primary-foreground">
-      <div className="footer-cloud" aria-hidden />
-      <div className="relative mx-auto max-w-7xl px-6 py-16 md:py-24">
-        <SectionReveal><div className="footer-cta grid gap-8 px-7 py-10 md:grid-cols-[1fr_auto] md:items-end md:px-10"><div><p className="mb-3 text-xs font-bold uppercase tracking-[.2em] text-brand-gold">Admissions · 2026</p><h2 className="max-w-3xl text-4xl font-extrabold md:text-6xl">Let's build a brighter future together.</h2><p className="mt-5 max-w-2xl text-sm leading-6 text-primary-foreground/65">Begin a learning journey shaped by academic purpose, technology, creativity and confidence.</p></div><div className="flex flex-wrap gap-3"><Button asChild variant="hero" size="xl"><AppLink href="/admissions/apply">Apply now <ArrowRight /></AppLink></Button><Button asChild variant="heroOutline" size="xl"><AppLink href="/contact">Contact us <ArrowRight /></AppLink></Button></div></div></SectionReveal>
-        <div className="grid gap-12 py-16 sm:grid-cols-2 lg:grid-cols-[1.35fr_repeat(3,1fr)]">
-          <SectionReveal direction="scale"><div><div className="footer-logo-shell"><img src={logo} alt="Unique EdTech crest" width={82} height={82} className="h-20 w-20 object-contain"/></div><h3 className="mt-6 font-display text-xl font-bold">Unique EdTech</h3><p className="mt-2 max-w-xs text-sm leading-6 text-primary-foreground/55">School System · DM Chapter G, Magnolia<br/>Learning with purpose. Creating with confidence.</p></div></SectionReveal>
-          {[["Academics",[["Play Group","/academics/play-group"],["Nursery","/academics/nursery"],["Prep","/academics/prep"],["Grades 1–5","/academics"],["Grades 6–9","/academics"]]],["Programs",[["Information Technology","/programs/information-technology"],["Coding","/programs/coding"],["Robotics","/programs/robotics"],["STEM","/programs/stem"],["Artificial Intelligence","/programs/artificial-intelligence"]]],["Explore",[["About","/about"],["Campus","/campus-life"],["Activities","/activities"],["Gallery","/gallery"],["News & Events","/news"],["Contact","/contact"]]]].map(([heading, items], index) => <SectionReveal key={heading as string} delay={(index + 1) * 90}><div><h3 className="mb-6 text-xs font-bold uppercase tracking-[.18em] text-brand-gold">{heading as string}</h3><ul className="space-y-3 text-sm text-primary-foreground/55">{(items as string[][]).map((item)=>{const label=item[0] ?? ""; const to=item[1] ?? "/"; return <li key={`${label}-${to}`}><AppLink href={to} className="footer-link">{label}<ArrowRight className="size-3"/></AppLink></li>})}</ul></div></SectionReveal>)}
+      </header>
+
+      {open && (
+        <div
+          ref={mobileDialogRef}
+          id="mobile-navigation"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Site navigation"
+          className="mobile-nav fixed inset-0 z-[60] overflow-y-auto p-6 text-white xl:hidden"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setOpen(false);
+          }}
+        >
+          <div className="flex items-center justify-between">
+            <img
+              src={logo}
+              alt="Unique EdTech School System crest"
+              width={64}
+              height={64}
+              className="h-16 w-16 rounded-2xl bg-white object-contain p-1"
+            />
+            <Button
+              ref={mobileCloseButtonRef}
+              variant="ghost"
+              size="icon"
+              aria-label="Close navigation"
+              onClick={() => setOpen(false)}
+              className="min-h-11 min-w-11 text-white hover:bg-white/10 hover:text-brand-gold"
+            >
+              <X />
+            </Button>
+          </div>
+          <nav aria-label="Mobile navigation" className="mx-auto mt-8 max-w-xl">
+            <ul className="divide-y divide-white/10">
+              {nav.map((item) => {
+                const isOpen = openMenu === item.label;
+                const menuId = `mobile-nav-menu-${item.label.toLowerCase()}`;
+                return (
+                  <li key={item.href} className="py-2">
+                    <div className="flex items-center justify-between gap-4">
+                      <AppLink
+                        href={item.href}
+                        onClick={() => setOpen(false)}
+                        activeOptions={{ exact: item.href === "/" }}
+                        className="mobile-nav-link py-2 font-display text-xl font-bold text-white/90 transition-colors hover:text-brand-gold data-[status=active]:text-brand-gold"
+                      >
+                        {item.label}
+                      </AppLink>
+                      {item.children && (
+                        <button
+                          type="button"
+                          className="grid size-11 shrink-0 place-items-center rounded-lg text-white/70 transition-colors hover:bg-white/10 hover:text-brand-gold"
+                          aria-label={`${isOpen ? "Close" : "Open"} ${item.label} submenu`}
+                          aria-expanded={isOpen}
+                          aria-controls={menuId}
+                          onClick={() => setOpenMenu(isOpen ? null : item.label)}
+                        >
+                          <ChevronDown className={`size-5 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`} />
+                        </button>
+                      )}
+                    </div>
+                    {item.children && isOpen && (
+                      <ul id={menuId} className="mobile-subnav grid gap-1 pb-3 pl-4 sm:grid-cols-2">
+                        {item.children.map((child) => (
+                          <li key={child.href}>
+                            <AppLink
+                              href={child.href}
+                              onClick={() => setOpen(false)}
+                              className="flex min-h-11 items-center justify-between gap-2 rounded-lg px-3 text-sm font-medium text-white/70 transition-colors hover:bg-white/5 hover:text-brand-gold"
+                            >
+                              {child.label}
+                              <ArrowRight className="size-3.5 shrink-0" />
+                            </AppLink>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+          <div className="mx-auto mt-6 flex max-w-xl flex-wrap gap-3">
+            <Button asChild variant="hero" size="xl">
+              <AppLink href="/admissions/apply" onClick={() => setOpen(false)}>
+                Apply now
+              </AppLink>
+            </Button>
+            <Button asChild variant="heroOutline" size="xl">
+              <AppLink href="/contact" onClick={() => setOpen(false)}>
+                Contact us
+              </AppLink>
+            </Button>
+          </div>
         </div>
-        <SectionReveal><div className="footer-contact-grid"><div><span className="footer-contact-icon"><MapPin/></span><div><p className="footer-contact-label">Visit</p><p>DM Chapter G, Magnolia</p></div></div><a href="tel:+923004140855"><span className="footer-contact-icon"><Phone/></span><div><p className="footer-contact-label">Call</p><p>0300 4140855</p></div></a><a href="mailto:uniquedmchapter@gmail.com"><span className="footer-contact-icon"><Mail/></span><div><p className="footer-contact-label">Email</p><p className="break-all">uniquedmchapter@gmail.com</p></div></a></div></SectionReveal>
-        <div className="flex flex-col justify-between gap-4 border-t border-primary-foreground/10 pt-8 text-xs text-primary-foreground/55 md:flex-row md:items-center">
-          <p>© 2026 Unique EdTech — DM Chapter G, Magnolia</p>
-          <a href="https://www.uniqueschool.edu.pk" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 transition-colors hover:text-brand-gold">
-            <Globe className="size-3.5 text-brand-gold" />
-            <span>Head Office: www.uniqueschool.edu.pk</span>
-          </a>
+      )}
+
+      <main className="overflow-x-clip">{children}</main>
+      <footer className="premium-footer text-primary-foreground">
+        <div className="footer-cloud" aria-hidden />
+        <div className="relative mx-auto max-w-7xl px-6 py-16 md:py-24">
+          <SectionReveal>
+            <div className="footer-cta grid gap-8 px-7 py-10 md:grid-cols-[1fr_auto] md:items-end md:px-10">
+              <div>
+                <p className="mb-3 text-xs font-bold uppercase tracking-[.2em] text-brand-gold">Admissions · 2026</p>
+                <h2 className="max-w-3xl text-4xl font-extrabold md:text-6xl">Let's build a brighter future together.</h2>
+                <p className="mt-5 max-w-2xl text-sm leading-6 text-primary-foreground/65">Begin a learning journey shaped by academic purpose, technology, creativity and confidence.</p>
+              </div>
+              <div className="flex flex-wrap gap-3">
+                <Button asChild variant="hero" size="xl"><AppLink href="/admissions/apply">Apply now <ArrowRight /></AppLink></Button>
+                <Button asChild variant="heroOutline" size="xl"><AppLink href="/contact">Contact us <ArrowRight /></AppLink></Button>
+              </div>
+            </div>
+          </SectionReveal>
+          <div className="grid gap-12 py-16 sm:grid-cols-2 lg:grid-cols-[1.35fr_repeat(3,1fr)]">
+            <SectionReveal direction="scale">
+              <div>
+                <div className="footer-logo-shell"><img src={logo} alt="Unique EdTech crest" width={82} height={82} className="h-20 w-20 object-contain" /></div>
+                <h3 className="mt-6 font-display text-xl font-bold">Unique EdTech</h3>
+                <p className="mt-2 max-w-xs text-sm leading-6 text-primary-foreground/55">School System · DM Chapter G, Magnolia<br />Learning with purpose. Creating with confidence.</p>
+              </div>
+            </SectionReveal>
+            {[
+              ["Academics", [["Play Group", "/academics/play-group"], ["Nursery", "/academics/nursery"], ["Prep", "/academics/prep"], ["Grades 1–5", "/academics"], ["Grades 6–9", "/academics"]]],
+              ["Programs", [["Information Technology", "/programs/information-technology"], ["Coding", "/programs/coding"], ["Robotics", "/programs/robotics"], ["STEM", "/programs/stem"], ["Artificial Intelligence", "/programs/artificial-intelligence"]]],
+              ["Explore", [["About", "/about"], ["Campus", "/campus-life"], ["Activities", "/activities"], ["Gallery", "/gallery"], ["News & Events", "/news"], ["Contact", "/contact"]]],
+            ].map(([heading, items], index) => (
+              <SectionReveal key={heading as string} delay={(index + 1) * 90}>
+                <div>
+                  <h3 className="mb-6 text-xs font-bold uppercase tracking-[.18em] text-brand-gold">{heading as string}</h3>
+                  <ul className="space-y-3 text-sm text-primary-foreground/55">
+                    {(items as string[][]).map((item) => {
+                      const label = item[0] ?? "";
+                      const href = item[1] ?? "/";
+                      return <li key={`${label}-${href}`}><AppLink href={href} className="footer-link">{label}<ArrowRight className="size-3" /></AppLink></li>;
+                    })}
+                  </ul>
+                </div>
+              </SectionReveal>
+            ))}
+          </div>
+          <SectionReveal>
+            <div className="footer-contact-grid">
+              <div><span className="footer-contact-icon"><MapPin /></span><div><p className="footer-contact-label">Visit</p><p>DM Chapter G, Magnolia</p></div></div>
+              <a href="tel:+923004140855"><span className="footer-contact-icon"><Phone /></span><div><p className="footer-contact-label">Call</p><p>0300 4140855</p></div></a>
+              <a href="mailto:uniquedmchapter@gmail.com"><span className="footer-contact-icon"><Mail /></span><div><p className="footer-contact-label">Email</p><p className="break-all">uniquedmchapter@gmail.com</p></div></a>
+            </div>
+          </SectionReveal>
+          <div className="flex flex-col justify-between gap-4 border-t border-primary-foreground/10 pt-8 text-xs text-primary-foreground/55 md:flex-row md:items-center">
+            <p>© 2026 Unique EdTech — DM Chapter G, Magnolia</p>
+            <a href="https://www.uniqueschool.edu.pk" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 transition-colors hover:text-brand-gold">
+              <Globe className="size-3.5 text-brand-gold" />
+              <span>Head Office: www.uniqueschool.edu.pk</span>
+            </a>
+          </div>
         </div>
-      </div>
-    </footer>
-    <a href="https://wa.me/923004140855" target="_blank" rel="noreferrer" aria-label="Chat with Unique EdTech on WhatsApp" className="group fixed bottom-5 right-5 z-40 flex min-h-12 items-center gap-2 rounded-full bg-primary px-4 text-primary-foreground shadow-xl transition-transform hover:-translate-y-1"><MessageCircle className="size-5"/><span className="hidden text-sm font-semibold sm:inline">Chat with us</span></a>
-    {scrolled && <Button size="icon" variant="premiumOutline" aria-label="Back to top" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="fixed bottom-20 right-5 z-40 min-h-11 min-w-11 rounded-full"><ChevronUp /></Button>}
-  </div>;
+      </footer>
+      <a href="https://wa.me/923004140855" target="_blank" rel="noreferrer" aria-label="Chat with Unique EdTech on WhatsApp" className="group fixed bottom-5 right-5 z-40 flex min-h-12 items-center gap-2 rounded-full bg-primary px-4 text-primary-foreground shadow-xl transition-transform hover:-translate-y-1">
+        <MessageCircle className="size-5" /><span className="hidden text-sm font-semibold sm:inline">Chat with us</span>
+      </a>
+      {scrolled && (
+        <Button size="icon" variant="premiumOutline" aria-label="Back to top" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="fixed bottom-20 right-5 z-40 min-h-11 min-w-11 rounded-full">
+          <ChevronUp />
+        </Button>
+      )}
+    </div>
+  );
 }
