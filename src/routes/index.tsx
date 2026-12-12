@@ -49,6 +49,13 @@ function HomePage() {
     const heroEl = heroRef.current;
     const videoEl = videoRef.current;
     if (!heroEl || !videoEl) return;
+    if (window.matchMedia("(max-width: 767px)").matches) return;
+    if ("connection" in navigator) {
+      const connection = (navigator as Navigator & {
+        connection?: { saveData?: boolean; effectiveType?: string };
+      }).connection;
+      if (connection?.saveData || connection?.effectiveType?.includes("2g")) return;
+    }
 
     let startTimer = 0;
     const observer = new IntersectionObserver(
@@ -62,7 +69,7 @@ function HomePage() {
               videoEl.play().catch(() => {
                 // Autoplay policy fallback handled gracefully
               });
-            }, 1200);
+            }, 350);
           } else if (videoEl.src) {
             videoEl.play().catch(() => {
               // Autoplay policy fallback handled gracefully

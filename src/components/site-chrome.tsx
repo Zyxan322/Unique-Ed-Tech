@@ -187,6 +187,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
               width={58}
               height={58}
               decoding="async"
+              fetchPriority="high"
               className="h-full w-full object-contain"
             />
           </AppLink>
@@ -263,9 +264,6 @@ export function SiteChrome({ children }: { children: ReactNode }) {
           </nav>
 
           <div className="flex shrink-0 items-center justify-end gap-2">
-            <Button asChild variant="premiumOutline" className="hidden h-10 lg:inline-flex">
-              <AppLink href="/contact">Contact us</AppLink>
-            </Button>
             <Button asChild variant="premium" className="h-10">
               <AppLink href="/admissions/apply">
                 Apply <ArrowRight />
@@ -372,11 +370,6 @@ export function SiteChrome({ children }: { children: ReactNode }) {
             <Button asChild variant="hero" size="xl">
               <AppLink href="/admissions/apply" onClick={() => setOpen(false)}>
                 Apply now
-              </AppLink>
-            </Button>
-            <Button asChild variant="heroOutline" size="xl">
-              <AppLink href="/contact" onClick={() => setOpen(false)}>
-                Contact us
               </AppLink>
             </Button>
           </div>
