@@ -12,6 +12,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { images, type pageDetails } from "@/lib/site-data";
 import directorPhoto from "@/assets/Anees.webp?url";
 import { useCmsPage } from "@/lib/use-cms-page";
+import { ItCoursesOffers, type ItCourses } from "@/components/homepage-promotions";
 
 type Detail = (typeof pageDetails)[string];
 export function ContentPage({ detail, kind, itemTitle }: { detail: Detail; kind: string; itemTitle?: string | undefined }) {
@@ -24,7 +25,7 @@ export function ContentPage({ detail, kind, itemTitle }: { detail: Detail; kind:
   const isFaculty = kind === "faculty", isResources = kind === "resources", isUpdates = ["news", "events", "blog"].includes(kind), isApply = kind === "admissions" && itemTitle === "Apply";
   return <>
     <section className="relative min-h-[72svh] overflow-hidden bg-primary text-primary-foreground"><ResponsiveImage src={heroData?.backgroundImage || detail.image} alt="" width={1024} height={683} sizes="100vw" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover"/><div className="absolute inset-0 bg-[linear-gradient(90deg,oklch(0.23_0.07_287/.84),oklch(0.23_0.07_287/.24)_75%)]"/><div className="relative mx-auto flex min-h-[72svh] max-w-7xl items-end px-6 pb-20 pt-32"><div className="max-w-3xl"><p className="text-xs font-bold uppercase tracking-[.2em] text-brand-gold">{heroData?.kicker || detail.kicker}</p><h1 className="mt-5 text-5xl font-extrabold leading-tight md:text-7xl">{heroData?.heading || title}</h1><p className="mt-6 max-w-2xl text-lg leading-8 text-primary-foreground/85">{heroData?.description || detail.description}</p></div></div></section>
-    {isApply ? <ApplyForm/> : kind === "contact" ? <ContactForm/> : isFaculty ? <FacultyDirectorySection/> : kind === "activities" ? <DailyActivitiesSection/> : isResources ? <ResourcesContent/> : isUpdates ? <UpdatesContent kind={kind}/> : <>{kind === "about" && <DirectorMessage/>}{!itemTitle && (kind === "programs" || kind === "academics") && <CourseGrid/>}<StandardContent kind={kind} itemTitle={itemTitle}/></>} 
+    {isApply ? <ApplyForm/> : kind === "contact" ? <ContactForm/> : isFaculty ? <FacultyDirectorySection/> : kind === "activities" ? <DailyActivitiesSection/> : isResources ? <ResourcesContent/> : isUpdates ? <UpdatesContent kind={kind}/> : <>{kind === "about" && <DirectorMessage/>}{!itemTitle && (kind === "programs" || kind === "academics") && <CourseGrid/>}{!itemTitle && kind === "programs" && <ItCoursesOffers config={cms?.published?.["it_courses"] as ItCourses | undefined} />}<StandardContent kind={kind} itemTitle={itemTitle}/></>}
   </>;
 }
 

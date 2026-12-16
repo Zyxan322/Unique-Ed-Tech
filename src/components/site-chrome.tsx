@@ -172,7 +172,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
           style={{ transform: "scaleX(0)" }}
         />
         <div
-          className={`mx-auto grid max-w-[1480px] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 transition-[height] duration-300 md:px-6 ${
+          className={`mx-auto grid max-w-[1440px] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 transition-[height] duration-300 md:px-6 ${
             scrolled ? "h-[70px]" : "h-[82px]"
           }`}
         >

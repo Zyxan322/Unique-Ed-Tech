@@ -35,7 +35,7 @@ type ItCourse = {
   detailsHref?: string;
 };
 
-type ItCourses = {
+export type ItCourses = {
   enabled?: boolean;
   heading?: string;
   subtitle?: string;
@@ -71,8 +71,8 @@ const defaultCourses: ItCourses = {
 };
 
 export function HomepagePromotions({ published }: { published?: Record<string, unknown> }) {
-  const ticker = (published?.announcement_ticker as AnnouncementTicker | undefined) ?? defaultTicker;
-  const courses = (published?.it_courses as ItCourses | undefined) ?? defaultCourses;
+  const ticker = (published?.["announcement_ticker"] as AnnouncementTicker | undefined) ?? defaultTicker;
+  const courses = (published?.["it_courses"] as ItCourses | undefined) ?? defaultCourses;
   const messages = ticker.enabled === false
     ? []
     : (ticker.announcements?.filter((message) => message.trim()) ?? defaultTicker.announcements ?? []);
@@ -108,26 +108,39 @@ export function HomepagePromotions({ published }: { published?: Record<string, u
       )}
 
       {visibleCourses.length > 0 && (
-        <section className="bg-brand-soft/45 py-20 md:py-24" aria-labelledby="it-courses-heading">
-          <div className="mx-auto max-w-7xl px-6">
-            <div className="max-w-3xl">
-              <p className="eyebrow">Professional IT courses</p>
-              <h2 id="it-courses-heading" className="mt-4 text-3xl font-extrabold md:text-5xl">
-                {courses.heading || defaultCourses.heading}
-              </h2>
-              <p className="mt-5 max-w-2xl text-base leading-7 text-muted-foreground md:text-lg">
-                {courses.subtitle || defaultCourses.subtitle}
-              </p>
-            </div>
-            <CourseCarousel
-              courses={visibleCourses}
-              autoplay={courses.autoplay !== false}
-              interval={Number(courses.interval) > 0 ? Number(courses.interval) : 5000}
-            />
-          </div>
-        </section>
+        <ItCoursesOffers config={courses} />
       )}
     </>
+  );
+}
+
+export function ItCoursesOffers({ config }: { config?: ItCourses | undefined }) {
+  const courses = config ?? defaultCourses;
+  const visibleCourses = courses.enabled === false
+    ? []
+    : (courses.courses?.filter((course) => course.enabled !== false) ?? defaultCourses.courses ?? []);
+
+  if (!visibleCourses.length) return null;
+
+  return (
+    <section className="bg-brand-soft/45 py-20 md:py-24" aria-labelledby="it-courses-heading">
+      <div className="mx-auto max-w-7xl px-6">
+        <div className="max-w-3xl">
+          <p className="eyebrow">Professional IT courses · Special offers</p>
+          <h2 id="it-courses-heading" className="mt-4 text-3xl font-extrabold md:text-5xl">
+            {courses.heading || defaultCourses.heading}
+          </h2>
+          <p className="mt-5 max-w-2xl text-base leading-7 text-muted-foreground md:text-lg">
+            {courses.subtitle || defaultCourses.subtitle}
+          </p>
+        </div>
+        <CourseCarousel
+          courses={visibleCourses}
+          autoplay={courses.autoplay !== false}
+          interval={Number(courses.interval) > 0 ? Number(courses.interval) : 5000}
+        />
+      </div>
+    </section>
   );
 }
 

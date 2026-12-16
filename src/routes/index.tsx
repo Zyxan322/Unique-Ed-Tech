@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Instagram } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { AppLink } from "@/components/app-link";
 import { HomepageSections } from "@/components/homepage-sections";
@@ -9,6 +9,7 @@ import heroPoster from "@/assets/hero-poster.webp";
 import heroVideo from "@/assets/hero-video.mp4?url";
 import { useCmsPage } from "@/lib/use-cms-page";
 import { HomepagePromotions } from "@/components/homepage-promotions";
+import { ItCoursesPopup } from "@/components/it-courses-popup";
 
 export const Route = createFileRoute("/")({
   head: () => ({ meta: [
@@ -26,7 +27,7 @@ export const Route = createFileRoute("/")({
 
 function HomePage() {
   const cms = useCmsPage("home");
-  const hero = cms?.published?.hero as
+  const hero = cms?.published?.["hero"] as
     | { eyebrow?: string; heading?: string; subtitle?: string; description?: string; ctaText?: string; ctaHref?: string; secondaryCtaText?: string; secondaryCtaHref?: string; backgroundImage?: string }
     | undefined;
   const heroRef = useRef<HTMLElement>(null);
@@ -125,7 +126,7 @@ function HomePage() {
 
       {/* Hero Content */}
       <div className="hero-layer-fg relative mx-auto flex h-full max-w-7xl items-center px-6 pt-20">
-        <div className="max-w-3xl">
+        <div className="max-w-3xl pr-24 xl:pr-0">
           <p className="reveal-up mb-5 text-xs font-bold uppercase tracking-[.22em] text-brand-gold">{hero?.eyebrow || "Unique EdTech · DM Chapter G, Magnolia"}</p>
           <p className="reveal-up mb-4 text-sm font-semibold uppercase tracking-[.18em] text-primary-foreground/80" style={{ animationDelay: "80ms" }}>{hero?.subtitle || "Where Learning Becomes Limitless"}</p>
           <SplitCharHeading text={hero?.heading || "Welcome to Unique EdTech."} className="text-4xl font-extrabold leading-[1.06] sm:text-5xl md:text-7xl lg:text-[82px]" baseDelay={120} />
@@ -136,7 +137,11 @@ function HomePage() {
             <Button asChild variant="hero" size="xl"><AppLink href={hero?.ctaHref || "/academics"}>{hero?.ctaText || "Explore academics"} <ArrowRight /></AppLink></Button>
             <Button asChild variant="heroOutline" size="xl"><AppLink href={hero?.secondaryCtaHref || "/admissions/apply"}>{hero?.secondaryCtaText || "Apply now"} <ArrowRight /></AppLink></Button>
           </div>
-          <div className="reveal-up mt-7 flex items-center gap-3" style={{ animationDelay: "390ms" }} aria-label="Official social media and contact links">
+          <div className="hero-layer-float mt-7 flex flex-wrap gap-3">
+            <span className="rounded-lg border border-primary-foreground/25 bg-primary-foreground/10 px-4 py-3 text-xs font-semibold backdrop-blur-md">Future-Ready Learning</span>
+            <span className="rounded-lg border border-primary-foreground/25 bg-primary-foreground/10 px-4 py-3 text-xs font-semibold backdrop-blur-md">STEM + Technology</span>
+          </div>
+          <div className="absolute right-20 top-28 z-20 flex flex-col gap-2 sm:gap-3 lg:top-56 xl:right-6" role="group" aria-label="Official social media and contact links">
             <a
               href="https://www.youtube.com/@DMChapter"
               target="_blank"
@@ -174,6 +179,16 @@ function HomePage() {
               </svg>
             </a>
             <a
+              href="https://www.instagram.com/unqiueedtech/"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Unique EdTech on Instagram"
+              title="Instagram"
+              className="grid size-9 place-items-center rounded-full border border-primary-foreground/25 bg-primary-foreground/10 text-primary-foreground/90 backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:scale-110 hover:border-brand-gold hover:bg-primary-foreground/20 hover:text-brand-gold sm:size-10"
+            >
+              <Instagram className="size-4" aria-hidden="true" />
+            </a>
+            <a
               href="mailto:uniquedmchapter@gmail.com"
               aria-label="Email Unique EdTech"
               title="Email — uniquedmchapter@gmail.com"
@@ -188,13 +203,10 @@ function HomePage() {
         </div>
       </div>
 
-      <div className="hero-layer-float absolute right-8 top-36 hidden gap-3 lg:flex">
-        <span className="rounded-lg border border-primary-foreground/25 bg-primary-foreground/10 px-4 py-3 text-xs font-semibold backdrop-blur-md">Future-Ready Learning</span>
-        <span className="rounded-lg border border-primary-foreground/25 bg-primary-foreground/10 px-4 py-3 text-xs font-semibold backdrop-blur-md">STEM + Technology</span>
-      </div>
     </section>
 
-    <HomepagePromotions published={cms?.published} />
+    <HomepagePromotions published={cms?.published ?? {}} />
     <HomepageSections />
+    <ItCoursesPopup />
   </>;
 }
