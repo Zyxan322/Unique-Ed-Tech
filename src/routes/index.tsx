@@ -7,6 +7,7 @@ import { SplitCharHeading } from "@/components/section-reveal";
 import { Button } from "@/components/ui/button";
 import heroPoster from "@/assets/hero-poster.webp";
 import heroVideo from "@/assets/hero-video.mp4?url";
+import { useCmsPage } from "@/lib/use-cms-page";
 
 export const Route = createFileRoute("/")({
   head: () => ({ meta: [
@@ -23,6 +24,10 @@ export const Route = createFileRoute("/")({
 });
 
 function HomePage() {
+  const cms = useCmsPage("home");
+  const hero = cms?.published?.hero as
+    | { eyebrow?: string; heading?: string; subtitle?: string; description?: string; ctaText?: string; ctaHref?: string; secondaryCtaText?: string; secondaryCtaHref?: string; backgroundImage?: string }
+    | undefined;
   const heroRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
 
@@ -95,6 +100,14 @@ function HomePage() {
     <section ref={heroRef} className="hero-3d relative h-[100svh] min-h-[680px] overflow-hidden bg-primary text-hero-foreground">
       {/* Background Video Layer */}
       <div className="hero-layer-bg absolute inset-0">
+        {hero?.backgroundImage && (
+          <img
+            src={hero.backgroundImage}
+            alt=""
+            className="absolute inset-0 h-full w-full object-cover"
+            decoding="async"
+          />
+        )}
         <video
           ref={videoRef}
           poster={heroPoster}
@@ -112,15 +125,15 @@ function HomePage() {
       {/* Hero Content */}
       <div className="hero-layer-fg relative mx-auto flex h-full max-w-7xl items-center px-6 pt-20">
         <div className="max-w-3xl">
-          <p className="reveal-up mb-5 text-xs font-bold uppercase tracking-[.22em] text-brand-gold">Unique EdTech · DM Chapter G, Magnolia</p>
-          <p className="reveal-up mb-4 text-sm font-semibold uppercase tracking-[.18em] text-primary-foreground/80" style={{ animationDelay: "80ms" }}>Where Learning Becomes Limitless</p>
-          <SplitCharHeading text="Welcome to Unique EdTech." className="text-4xl font-extrabold leading-[1.06] sm:text-5xl md:text-7xl lg:text-[82px]" baseDelay={120} />
+          <p className="reveal-up mb-5 text-xs font-bold uppercase tracking-[.22em] text-brand-gold">{hero?.eyebrow || "Unique EdTech · DM Chapter G, Magnolia"}</p>
+          <p className="reveal-up mb-4 text-sm font-semibold uppercase tracking-[.18em] text-primary-foreground/80" style={{ animationDelay: "80ms" }}>{hero?.subtitle || "Where Learning Becomes Limitless"}</p>
+          <SplitCharHeading text={hero?.heading || "Welcome to Unique EdTech."} className="text-4xl font-extrabold leading-[1.06] sm:text-5xl md:text-7xl lg:text-[82px]" baseDelay={120} />
           <p className="reveal-up mt-7 max-w-2xl text-base leading-7 text-primary-foreground/90 md:text-lg" style={{ animationDelay: "230ms" }}>
-            A premier campus where academic excellence, future-ready technology, STEM, and character development flourish together.
+            {hero?.description || "A premier campus where academic excellence, future-ready technology, STEM, and character development flourish together."}
           </p>
           <div className="reveal-up mt-9 flex flex-col gap-3 sm:flex-row" style={{ animationDelay: "310ms" }}>
-            <Button asChild variant="hero" size="xl"><AppLink href="/academics">Explore academics <ArrowRight /></AppLink></Button>
-            <Button asChild variant="heroOutline" size="xl"><AppLink href="/admissions/apply">Apply now <ArrowRight /></AppLink></Button>
+            <Button asChild variant="hero" size="xl"><AppLink href={hero?.ctaHref || "/academics"}>{hero?.ctaText || "Explore academics"} <ArrowRight /></AppLink></Button>
+            <Button asChild variant="heroOutline" size="xl"><AppLink href={hero?.secondaryCtaHref || "/admissions/apply"}>{hero?.secondaryCtaText || "Apply now"} <ArrowRight /></AppLink></Button>
           </div>
           <div className="reveal-up mt-7 flex items-center gap-3" style={{ animationDelay: "390ms" }} aria-label="Official social media and contact links">
             <a
