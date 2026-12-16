@@ -25,7 +25,7 @@ function AdminApp() {
   const path = Route.useParams()._splat ?? "";
   const [user, setUser] = useState<AdminUser | null>(null);
   const [checking, setChecking] = useState(true);
-  const [view, setView] = useState(path.includes("pages") ? "pages" : path.includes("media") ? "media" : path.includes("settings") ? "settings" : "dashboard");
+  const [view, setView] = useState(path.includes("homepage") ? "homepage" : path.includes("pages") ? "pages" : path.includes("media") ? "media" : path.includes("settings") ? "settings" : "dashboard");
 
   useEffect(() => {
     fetch("/api/cms/auth/me", { cache: "no-store" })
@@ -55,6 +55,7 @@ function AdminApp() {
         </div>
         <nav className="flex-1 space-y-1 p-3">
           <NavButton active={view === "dashboard"} icon={<LayoutDashboard />} label="Dashboard" onClick={() => setView("dashboard")} />
+          <NavButton active={view === "homepage"} icon={<ImageIcon />} label="Homepage Sections" onClick={() => setView("homepage")} />
           <NavButton active={view === "pages"} icon={<Menu />} label="Manage Pages" onClick={() => setView("pages")} />
           <NavButton active={view === "media"} icon={<ImageIcon />} label="Media Library" onClick={() => setView("media")} />
           <NavButton active={view === "settings"} icon={<Settings />} label="Website Settings" onClick={() => setView("settings")} />
@@ -63,11 +64,12 @@ function AdminApp() {
       </aside>
       <main className="md:ml-64">
         <header className="flex h-20 items-center justify-between border-b border-slate-200 bg-white px-5 md:px-8">
-          <div><p className="text-xs font-bold uppercase tracking-wider text-slate-400">Content management</p><h1 className="text-xl font-bold">{view === "dashboard" ? "Dashboard" : view === "pages" ? "Manage Pages" : view === "media" ? "Media Library" : "Website Settings"}</h1></div>
+          <div><p className="text-xs font-bold uppercase tracking-wider text-slate-400">Content management</p><h1 className="text-xl font-bold">{view === "dashboard" ? "Dashboard" : view === "homepage" ? "Homepage Sections" : view === "pages" ? "Manage Pages" : view === "media" ? "Media Library" : "Website Settings"}</h1></div>
           <div className="text-right"><p className="text-sm font-semibold">{user.name}</p><p className="text-xs text-slate-500">{user.email}</p></div>
         </header>
         <div className="p-4 md:p-8">
           {view === "dashboard" && <Dashboard />}
+          {view === "homepage" && <HomepageEditor />}
           {view === "pages" && <PagesEditor />}
           {view === "media" && <MediaLibrary />}
           {view === "settings" && <SettingsPanel />}
@@ -141,6 +143,60 @@ function Login({ onLogin }: { onLogin: (user: AdminUser) => void }) {
 
 function Field({ label, type = "text", value, onChange }: { label: string; type?: string; value: string; onChange: (value: string) => void }) {
   return <label className="block"><span className="mb-2 block text-sm font-semibold text-slate-700">{label}</span><input required type={type} value={value} onChange={(event) => onChange(event.target.value)} className="h-11 w-full rounded-lg border border-slate-300 px-3 outline-none focus:border-violet-700 focus:ring-2 focus:ring-violet-100" /></label>;
+}
+
+function HomepageEditor() {
+  const [active, setActive] = useState<"ticker" | "courses">("ticker");
+  const [section, setSection] = useState<CmsSection | null>(null);
+  const [draft, setDraft] = useState("{}");
+  const [message, setMessage] = useState("");
+
+  useEffect(() => {
+    fetch("/api/cms/pages").then((r) => r.ok ? r.json() : []).then((pages: CmsPage[]) => {
+      const home = pages.find((page) => page.slug === "home");
+      const key = active === "ticker" ? "announcement_ticker" : "it_courses";
+      const item = home?.sections.find((candidate) => candidate.key === key);
+      if (item) {
+        setSection(item);
+        const defaults = active === "ticker"
+          ? { enabled: true, label: "ANNOUNCEMENTS", speed: 36, announcements: ["Shaping Bright Futures Through Quality Education.", "Admissions Open – Join Unique School System.", "Empowering Students With Knowledge, Skills & Confidence.", "Excellence in Education, Innovation in Learning."] }
+          : { enabled: true, heading: "Upgrade Your Skills. Shape Your Future.", subtitle: "Explore professional IT courses with exclusive admission offers and take your first step towards a successful digital career.", autoplay: true, interval: 5000, courses: [{ enabled: true, title: "Web Development", description: "Build modern, responsive websites and practical digital products.", badge: "Limited Time Offer", ctaText: "Get Your Offer Now", ctaHref: "/contact" }, { enabled: true, title: "Graphic Design & UI/UX", description: "Create engaging visual identities and intuitive user experiences.", badge: "Limited Time Offer", ctaText: "Get Your Offer Now", ctaHref: "/contact" }, { enabled: true, title: "Digital Marketing", description: "Learn practical strategies for content, campaigns and online growth.", badge: "Limited Time Offer", ctaText: "Get Your Offer Now", ctaHref: "/contact" }, { enabled: true, title: "Python & Artificial Intelligence", description: "Explore programming, automation and foundations of intelligent systems.", badge: "Limited Time Offer", ctaText: "Get Your Offer Now", ctaHref: "/programs/artificial-intelligence" }] };
+        const value = item.draft && Object.keys(item.draft).length ? item.draft : item.published && Object.keys(item.published).length ? item.published : defaults;
+        setDraft(JSON.stringify(value, null, 2));
+      }
+    }).catch(() => setMessage("Could not load homepage sections."));
+  }, [active]);
+
+  const save = async (publish: boolean) => {
+    if (!section) return;
+    let parsed: unknown;
+    try { parsed = JSON.parse(draft); } catch { setMessage("Content JSON is invalid."); return; }
+    const response = await fetch(`/api/cms/sections/${section.id}`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ draft: parsed, publish }),
+    });
+    setMessage(response.ok ? (publish ? "Homepage section published." : "Homepage section draft saved.") : "Save failed.");
+  };
+
+  return (
+    <div className="grid gap-5 lg:grid-cols-[220px_minmax(0,1fr)]">
+      <aside className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
+        <button onClick={() => setActive("ticker")} className={`w-full rounded-lg px-3 py-3 text-left text-sm ${active === "ticker" ? "bg-violet-50 font-bold text-violet-800" : "hover:bg-slate-50"}`}>Announcement Ticker</button>
+        <button onClick={() => setActive("courses")} className={`mt-1 w-full rounded-lg px-3 py-3 text-left text-sm ${active === "courses" ? "bg-violet-50 font-bold text-violet-800" : "hover:bg-slate-50"}`}>IT Courses Carousel</button>
+      </aside>
+      <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <h2 className="font-bold">{active === "ticker" ? "Announcement ticker" : "IT courses promotional carousel"}</h2>
+        <p className="mt-2 text-sm text-slate-500">Edit the structured content below. Images can be uploaded through Media Library and pasted as image URLs in the course objects.</p>
+        <textarea value={draft} onChange={(event) => setDraft(event.target.value)} rows={24} className="mt-4 w-full rounded-lg border border-slate-300 p-3 font-mono text-sm outline-none focus:border-violet-700" />
+        <div className="mt-4 flex flex-wrap gap-3">
+          <button onClick={() => save(false)} className="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-4 py-2 text-sm font-bold"><Save className="size-4" /> Save draft</button>
+          <button onClick={() => save(true)} className="inline-flex items-center gap-2 rounded-lg bg-[#21156a] px-4 py-2 text-sm font-bold text-white"><Send className="size-4" /> Publish</button>
+        </div>
+        {message && <p className="mt-3 text-sm font-semibold text-violet-700">{message}</p>}
+      </section>
+    </div>
+  );
 }
 
 function Dashboard() {

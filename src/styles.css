@@ -185,6 +185,98 @@
 @keyframes reveal-up { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes char-rise { from { opacity: 0; transform: translate3d(0, 108%, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
 @keyframes progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes announcement-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+.announcement-ticker {
+  display: flex;
+  width: 100%;
+  min-height: 52px;
+  align-items: stretch;
+  overflow: hidden;
+  border-top: 1px solid color-mix(in oklab, var(--brand-gold) 35%, transparent);
+  border-bottom: 1px solid color-mix(in oklab, var(--brand-gold) 35%, transparent);
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.announcement-ticker-label {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  min-width: 172px;
+  align-items: center;
+  justify-content: center;
+  background: var(--brand-red);
+  padding: 0.75rem 1.25rem;
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.announcement-ticker-window {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  overflow: hidden;
+}
+
+.announcement-ticker-track {
+  display: flex;
+  width: max-content;
+  animation: announcement-scroll var(--ticker-duration, 36s) linear infinite;
+  will-change: transform;
+}
+
+.announcement-ticker-copy {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+}
+
+.announcement-item {
+  display: inline-flex;
+  align-items: center;
+  padding-left: 1.5rem;
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.announcement-separator {
+  margin-left: 1.5rem;
+  color: var(--brand-gold);
+  font-size: 0.55rem;
+}
+
+.announcement-ticker:hover .announcement-ticker-track {
+  animation-play-state: paused;
+}
+
+@media (max-width: 640px) {
+  .announcement-ticker-label {
+    min-width: 118px;
+    padding-inline: 0.75rem;
+    font-size: 0.62rem;
+  }
+  .announcement-item {
+    padding-left: 1rem;
+    font-size: 0.75rem;
+  }
+  .announcement-separator {
+    margin-left: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .announcement-ticker-track {
+    animation: none;
+  }
+}
 
 @utility hero-zoom { animation: hero-zoom 7s ease-out both; }
 @utility reveal-up { animation: reveal-up .7s cubic-bezier(.2,.8,.2,1) both; }

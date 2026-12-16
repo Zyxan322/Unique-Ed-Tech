@@ -161,7 +161,7 @@ export async function handleCmsApi(request: Request): Promise<Response> {
       );
       const page = await query<{ id: string }>("SELECT id FROM pages WHERE slug = $1", [slug]);
       const pageId = page.rows[0]!.id;
-      for (const [key, label] of [["hero", "Hero Section"], ["introduction", "Introduction"], ["cards", "Cards"], ["cta", "Call to Action"], ["footer", "Footer"]]) {
+      for (const [key, label] of [["hero", "Hero Section"], ["introduction", "Introduction"], ["cards", "Cards"], ["announcement_ticker", "Announcement Ticker"], ["it_courses", "IT Courses Promotion"], ["cta", "Call to Action"], ["footer", "Footer"]]) {
         await query(
           `INSERT INTO page_sections (page_id, key, label, draft, published)
            VALUES ($1, $2, $3, '{}'::jsonb, '{}'::jsonb)

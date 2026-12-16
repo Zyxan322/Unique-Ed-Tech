@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import heroPoster from "@/assets/hero-poster.webp";
 import heroVideo from "@/assets/hero-video.mp4?url";
 import { useCmsPage } from "@/lib/use-cms-page";
+import { HomepagePromotions } from "@/components/homepage-promotions";
 
 export const Route = createFileRoute("/")({
   head: () => ({ meta: [
@@ -193,6 +194,7 @@ function HomePage() {
       </div>
     </section>
 
+    <HomepagePromotions published={cms?.published} />
     <HomepageSections />
   </>;
 }
