@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/dialog";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { AppLink } from "@/components/app-link";
-import artwork from "@/assets/Unlock Your Digital Future.png";
+import artwork from "@/assets/Unlock Your Digital Future.webp";
 
 const DISMISSAL_KEY = "unique-edtech-it-courses-popup";
 
