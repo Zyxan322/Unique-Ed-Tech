@@ -185,7 +185,7 @@
 @keyframes reveal-up { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes char-rise { from { opacity: 0; transform: translate3d(0, 108%, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
 @keyframes progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@keyframes announcement-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes announcement-scroll { from { transform: translateX(0); } to { transform: translateX(-25%); } }
 
 .announcement-ticker {
   display: flex;
@@ -251,10 +251,6 @@
   margin-left: 1.5rem;
   color: var(--brand-gold);
   font-size: 0.55rem;
-}
-
-.announcement-ticker:hover .announcement-ticker-track {
-  animation-play-state: paused;
 }
 
 @media (max-width: 640px) {

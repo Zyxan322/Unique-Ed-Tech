@@ -92,7 +92,7 @@ export function HomepagePromotions({ published }: { published?: Record<string, u
               className="announcement-ticker-track"
               style={{ "--ticker-duration": `${Math.max(12, Number(ticker.speed) || 36)}s` } as CSSProperties}
             >
-              {[0, 1].map((copy) => (
+              {[0, 1, 2, 3].map((copy) => (
                 <div className="announcement-ticker-copy" key={copy} aria-hidden={copy === 1}>
                   {messages.map((message, index) => (
                     <span className="announcement-item" key={`${copy}-${index}`}>
@@ -166,50 +166,52 @@ function CourseCarousel({ courses, autoplay, interval }: { courses: ItCourse[]; 
     >
       <Carousel
         setApi={setApi}
-        opts={{ align: "start", loop: courses.length > 3, dragFree: false }}
+        opts={{ align: "start", loop: courses.length > 1, dragFree: false }}
         className="px-0"
         aria-label="IT course offers"
       >
-        <CarouselContent className="-ml-4">
+        <CarouselContent className="ml-0">
           {courses.map((course, index) => (
             <CarouselItem
               key={`${course.title}-${index}`}
-              className="basis-[88%] pl-4 sm:basis-[55%] lg:basis-1/3 xl:basis-1/4"
+              className="basis-full pl-0"
             >
-              <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border/70 bg-background shadow-[0_10px_30px_rgba(15,23,42,0.07)] transition-transform duration-300 hover:-translate-y-1">
-                <div className="relative aspect-[16/10] overflow-hidden bg-brand-soft">
+              <article className="mx-auto grid min-h-[440px] w-full max-w-5xl overflow-hidden rounded-3xl border border-border/70 bg-background shadow-[0_16px_48px_rgba(31,24,76,0.10)] md:min-h-[390px] md:grid-cols-[0.95fr_1.05fr]">
+                <div className="group relative min-h-56 overflow-hidden bg-brand-soft md:min-h-full">
                   <ResponsiveImage
                     src={course.image || codingImage}
                     alt={course.title}
                     width={1024}
                     height={640}
-                    sizes="(min-width:1280px) 25vw, (min-width:1024px) 33vw, (min-width:640px) 55vw, 88vw"
+                    sizes="(min-width:768px) 42vw, 100vw"
                     loading="lazy"
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.035]"
                   />
+                  <div className="absolute inset-0 bg-gradient-to-t from-primary/35 via-transparent to-transparent md:bg-gradient-to-r md:from-transparent md:to-primary/10" />
                   {course.badge && (
-                    <span className="absolute left-4 top-4 rounded-full bg-brand-red px-3 py-1.5 text-[11px] font-bold uppercase tracking-wide text-white">
+                    <span className="absolute left-5 top-5 rounded-full bg-brand-red px-4 py-2 text-[11px] font-extrabold uppercase tracking-wide text-white shadow-sm">
                       {course.badge}
                     </span>
                   )}
                 </div>
-                <div className="flex flex-1 flex-col p-5">
-                  <h3 className="text-xl font-bold leading-7">{course.title}</h3>
-                  <p className="mt-3 min-h-20 text-sm leading-6 text-muted-foreground">{course.description}</p>
+                <div className="flex flex-col justify-center p-6 sm:p-8 md:p-10">
+                  <p className="eyebrow">Explore your next opportunity</p>
+                  <h3 className="mt-3 text-2xl font-extrabold leading-tight text-primary sm:text-3xl md:text-4xl">{course.title}</h3>
+                  <p className="mt-4 max-w-xl text-sm leading-7 text-muted-foreground sm:text-base">{course.description}</p>
                   {(course.originalFee || course.discountedFee || course.discountLabel) && (
-                    <div className="mt-4 flex flex-wrap items-end gap-2 border-t border-border pt-4">
+                    <div className="mt-5 flex flex-wrap items-end gap-2 border-t border-border pt-4">
                       {course.discountLabel && <span className="mr-auto text-xs font-bold text-brand-red">{course.discountLabel}</span>}
                       {course.originalFee && <span className="text-sm text-muted-foreground line-through">{course.originalFee}</span>}
                       {course.discountedFee && <span className="text-lg font-extrabold text-primary">{course.discountedFee}</span>}
                     </div>
                   )}
-                  <Button asChild variant="premium" className="mt-5 w-full">
+                  <Button asChild variant="premium" size="xl" className="mt-7 w-full sm:w-fit">
                     <AppLink href={course.ctaHref || "/contact"}>
                       {course.ctaText || "Get Your Offer Now"} <ArrowRight className="size-4" />
                     </AppLink>
                   </Button>
                   {course.detailsHref && (
-                    <AppLink href={course.detailsHref} className="mt-3 text-center text-sm font-bold text-primary hover:text-brand-red">
+                    <AppLink href={course.detailsHref} className="mt-4 w-fit text-sm font-bold text-primary hover:text-brand-red">
                       View course details
                     </AppLink>
                   )}
