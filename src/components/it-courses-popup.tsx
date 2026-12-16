@@ -12,20 +12,12 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { AppLink } from "@/components/app-link";
 import artwork from "@/assets/Unlock Your Digital Future.webp";
 
-const DISMISSAL_KEY = "unique-edtech-it-courses-popup";
-
 export function ItCoursesPopup() {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    if (window.sessionStorage.getItem(DISMISSAL_KEY)) return;
-
     let timer = 0;
-    const showPopup = () => {
-      if (window.sessionStorage.getItem(DISMISSAL_KEY)) return;
-      window.sessionStorage.setItem(DISMISSAL_KEY, "shown");
-      setOpen(true);
-    };
+    const showPopup = () => setOpen(true);
 
     if (document.readyState === "complete") {
       timer = window.setTimeout(showPopup, 450);
@@ -39,13 +31,8 @@ export function ItCoursesPopup() {
     };
   }, []);
 
-  const handleOpenChange = (nextOpen: boolean) => {
-    setOpen(nextOpen);
-    if (!nextOpen) window.sessionStorage.setItem(DISMISSAL_KEY, "dismissed");
-  };
-
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogPortal>
         <DialogOverlay className="it-courses-popup-overlay" />
         <DialogPrimitive.Content className="it-courses-popup-content">
