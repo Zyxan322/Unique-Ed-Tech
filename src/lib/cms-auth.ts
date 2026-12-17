@@ -20,7 +20,14 @@ export async function requireAdmin(request: Request) {
     `SELECT u.id, u.email, u.name, u.role
        FROM admin_sessions s
        JOIN admin_users u ON u.id = s.user_id
-      WHERE s.token_hash = $1 AND s.expires_at > NOW()
+       WHERE s.token_hash = $1 AND s.expires_at > NOW()
+         AND u.role = 'admin'
+         AND u.id = (
+           SELECT id FROM admin_users
+            WHERE role = 'admin'
+            ORDER BY created_at, id
+            LIMIT 1
+         )
       LIMIT 1`,
     [hashToken(token)],
   );

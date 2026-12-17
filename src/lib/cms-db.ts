@@ -26,6 +26,14 @@ export async function migrateCms() {
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
+    DO $$
+    BEGIN
+      IF (SELECT COUNT(*) FROM admin_users WHERE role = 'admin') <= 1 THEN
+        CREATE UNIQUE INDEX IF NOT EXISTS admin_users_single_admin_idx
+          ON admin_users ((true))
+          WHERE role = 'admin';
+      END IF;
+    END $$;
     CREATE TABLE IF NOT EXISTS admin_sessions (
       id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
       user_id UUID NOT NULL REFERENCES admin_users(id) ON DELETE CASCADE,

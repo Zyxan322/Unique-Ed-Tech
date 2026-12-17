@@ -1,5 +1,5 @@
 import { v2 as cloudinary } from "cloudinary";
-import { createSession, hashPassword, hashToken, requireAdmin, sessionCookie, SESSION_COOKIE, verifyPassword } from "./cms-auth";
+import { createSession, getCookie, hashPassword, hashToken, requireAdmin, sessionCookie, SESSION_COOKIE, verifyPassword } from "./cms-auth";
 import { migrateCms, query } from "./cms-db";
 import { cmsPageSeeds, defaultSiteSettings, getSeedMedia, getSeedSections } from "./cms-content";
 
@@ -201,10 +201,13 @@ export async function handleCmsApi(request: Request): Promise<Response> {
     const result = await query<{ id: string }>(
       `INSERT INTO admin_users (email, password_hash, name)
        VALUES ($1, $2, $3)
+       ON CONFLICT DO NOTHING
        RETURNING id`,
       [email, await hashPassword(password), String(body.name ?? "Administrator").slice(0, 80)],
     );
-    const token = await createSession(result.rows[0]!.id);
+    const userId = result.rows[0]?.id;
+    if (!userId) return error("An administrator already exists", 409);
+    const token = await createSession(userId);
     return json({ ok: true }, 200, { "set-cookie": sessionCookie(token) });
   }
 
@@ -220,7 +223,16 @@ export async function handleCmsApi(request: Request): Promise<Response> {
     if (!attempt || attempt.resetAt <= now) loginAttempts.set(key, { count: 1, resetAt: now + 15 * 60 * 1000 });
     else attempt.count += 1;
     const result = await query<{ id: string; password_hash: string }>(
-      "SELECT id, password_hash FROM admin_users WHERE lower(email) = $1",
+      `SELECT id, password_hash
+         FROM admin_users
+        WHERE role = 'admin'
+          AND id = (
+            SELECT id FROM admin_users
+             WHERE role = 'admin'
+             ORDER BY created_at, id
+             LIMIT 1
+          )
+          AND lower(email) = $1`,
       [String(body.email).trim().toLowerCase()],
     );
     const user = result.rows[0];
@@ -249,6 +261,72 @@ export async function handleCmsApi(request: Request): Promise<Response> {
   if (!admin) return error("Unauthorized", 401);
 
   if (path === "/auth/me" && method === "GET") return json({ user: admin });
+
+  if (path === "/auth/credentials" && method === "PATCH") {
+    const body = await readJson(request) as {
+      currentPassword?: unknown;
+      email?: unknown;
+      name?: unknown;
+      newPassword?: unknown;
+    } | null;
+    if (!body || typeof body.currentPassword !== "string" || typeof body.email !== "string" || typeof body.name !== "string") {
+      return error("Current password, name, and email are required");
+    }
+    const email = body.email.trim().toLowerCase();
+    const name = body.name.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
+      return error("Enter a valid email address");
+    }
+    if (!name || name.length > 80) return error("Name must be between 1 and 80 characters");
+    if (body.newPassword !== undefined && typeof body.newPassword !== "string") {
+      return error("New password must be a string");
+    }
+    const newPassword = typeof body.newPassword === "string" ? body.newPassword : "";
+    if (newPassword && newPassword.length < 12) {
+      return error("New password must be at least 12 characters");
+    }
+
+    const passwordRecord = await query<{ password_hash: string }>(
+      "SELECT password_hash FROM admin_users WHERE id = $1 AND role = 'admin'",
+      [admin.id],
+    );
+    const currentHash = passwordRecord.rows[0]?.password_hash;
+    if (!currentHash || !(await verifyPassword(body.currentPassword, currentHash))) {
+      return error("Current password is incorrect", 401);
+    }
+    const emailInUse = await query<{ id: string }>(
+      "SELECT id FROM admin_users WHERE lower(email) = $1 AND id <> $2 LIMIT 1",
+      [email, admin.id],
+    );
+    if (emailInUse.rows[0]) return error("That email address is already in use");
+
+    const sessionToken = getCookie(request, SESSION_COOKIE);
+    if (!sessionToken) return error("Your session has expired. Sign in again.", 401);
+    const passwordHash = newPassword ? await hashPassword(newPassword) : currentHash;
+    const updated = await query<{ id: string; email: string; name: string; role: string }>(
+      `WITH updated AS (
+         UPDATE admin_users
+            SET email = $1, name = $2, password_hash = $3, updated_at = NOW()
+          WHERE id = $4 AND role = 'admin'
+          RETURNING id, email, name, role
+       ), revoked_sessions AS (
+         DELETE FROM admin_sessions AS session
+          USING updated
+          WHERE session.user_id = updated.id
+            AND session.token_hash <> $5
+          RETURNING session.id
+       )
+       SELECT id, email, name, role FROM updated`,
+      [email, name, passwordHash, admin.id, hashToken(sessionToken)],
+    );
+    const updatedAdmin = updated.rows[0];
+    if (!updatedAdmin) return error("Administrator account could not be updated", 404);
+    await query(
+      "INSERT INTO activity_logs (user_id, action, entity_type, entity_id) VALUES ($1, 'admin.credentials.update', 'admin', $1)",
+      [admin.id],
+    );
+    return json({ user: updatedAdmin });
+  }
 
   if (path === "/enquiries" && method === "GET") {
     const result = await query(

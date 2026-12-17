@@ -39,6 +39,8 @@ Configure these secrets in Vercel Project Settings before using the CMS:
 
 Open `/admin/login`, choose "First-time secure setup", and enter the setup token and administrator details. Remove or rotate `CMS_SETUP_TOKEN` after setup.
 
+The CMS allows one primary administrator account. Update its name, login email, and password from the **Admin Account** panel; changes require the current password and sign out other active sessions.
+
 ## Built with
 
 - TanStack Start

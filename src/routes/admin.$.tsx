@@ -11,6 +11,7 @@ import {
   LogOut,
   Megaphone,
   Menu,
+  UserRound,
   Save,
   Send,
   Settings,
@@ -43,7 +44,7 @@ function AdminApp() {
   const path = Route.useParams()._splat ?? "";
   const [user, setUser] = useState<AdminUser | null>(null);
   const [checking, setChecking] = useState(true);
-  const [view, setView] = useState(path.includes("homepage") ? "homepage" : path.includes("pages") ? "pages" : path.includes("media") ? "media" : path.includes("settings") ? "settings" : path.includes("announcements") ? "announcements" : path.includes("enquiries") ? "enquiries" : "dashboard");
+  const [view, setView] = useState(path.includes("homepage") ? "homepage" : path.includes("pages") ? "pages" : path.includes("media") ? "media" : path.includes("account") ? "account" : path.includes("settings") ? "settings" : path.includes("announcements") ? "announcements" : path.includes("enquiries") ? "enquiries" : "dashboard");
 
   useEffect(() => {
     fetch("/api/cms/auth/me", { cache: "no-store" })
@@ -103,6 +104,9 @@ function AdminApp() {
           <div>
             <p className="mb-2 px-3 text-[10px] font-bold uppercase tracking-[.18em] text-slate-500">Configuration</p>
             <NavButton active={view === "settings"} icon={<Settings />} label="Website Settings" onClick={() => setView("settings")} />
+            <div className="mt-1">
+              <NavButton active={view === "account"} icon={<UserRound />} label="Admin Account" onClick={() => setView("account")} />
+            </div>
           </div>
         </nav>
         <div className="border-t border-white/10 p-3">
@@ -120,13 +124,14 @@ function AdminApp() {
       </aside>
       <main className="md:ml-72">
         <header className="sticky top-0 z-30 flex h-20 items-center justify-between border-b border-slate-200/80 bg-white/95 px-5 shadow-sm shadow-slate-900/[0.02] backdrop-blur-md md:px-8">
-          <div><p className="text-xs font-bold uppercase tracking-wider text-slate-400">Content management</p><h1 className="text-xl font-bold">{view === "dashboard" ? "Dashboard" : view === "homepage" ? "Homepage Sections" : view === "pages" ? "Manage Pages" : view === "media" ? "Media Library" : view === "announcements" ? "Announcements" : view === "enquiries" ? "Forms & Enquiries" : "Website Settings"}</h1></div>
+          <div><p className="text-xs font-bold uppercase tracking-wider text-slate-400">Content management</p><h1 className="text-xl font-bold">{view === "dashboard" ? "Dashboard" : view === "homepage" ? "Homepage Sections" : view === "pages" ? "Manage Pages" : view === "media" ? "Media Library" : view === "announcements" ? "Announcements" : view === "enquiries" ? "Forms & Enquiries" : view === "account" ? "Admin Account" : "Website Settings"}</h1></div>
           <div className="flex items-center gap-2">
             <select aria-label="Admin section" value={view} onChange={(event) => setView(event.target.value)} className="h-10 max-w-36 rounded-lg border border-slate-300 bg-white px-2 text-xs font-semibold md:hidden">
               <option value="dashboard">Dashboard</option>
               <option value="homepage">Homepage</option>
               <option value="pages">Manage pages</option>
               <option value="media">Media library</option>
+              <option value="account">Admin account</option>
               <option value="announcements">Announcements</option>
               <option value="enquiries">Enquiries</option>
               <option value="settings">Settings</option>
@@ -143,8 +148,94 @@ function AdminApp() {
           {view === "announcements" && <AnnouncementsPanel />}
           {view === "enquiries" && <EnquiriesPanel />}
           {view === "settings" && <SettingsPanel />}
+          {view === "account" && <AdminAccountPanel user={user} onUpdate={setUser} />}
         </div>
       </main>
+    </div>
+  );
+}
+
+function AdminAccountPanel({ user, onUpdate }: { user: AdminUser; onUpdate: (user: AdminUser) => void }) {
+  const [name, setName] = useState(user.name);
+  const [email, setEmail] = useState(user.email);
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+
+  const save = async (event: FormEvent) => {
+    event.preventDefault();
+    setMessage("");
+    setError("");
+    if (newPassword && newPassword !== confirmPassword) {
+      setError("New password and confirmation do not match.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const response = await fetch("/api/cms/auth/credentials", {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ name, email, currentPassword, newPassword }),
+      });
+      if (!response.ok) throw new Error(await responseMessage(response, "Could not update admin account."));
+      const result = await response.json() as { user: AdminUser };
+      onUpdate(result.user);
+      setName(result.user.name);
+      setEmail(result.user.email);
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+      setMessage("Admin account updated. Other active sessions have been signed out.");
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Could not update admin account.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="mx-auto max-w-3xl space-y-5">
+      <section className="rounded-2xl border border-violet-200 bg-violet-50 p-5">
+        <h2 className="font-bold text-violet-950">Single administrator account</h2>
+        <p className="mt-1 text-sm leading-6 text-violet-900">Only the primary admin account can sign in. Update its login email or password here; other active sessions will be revoked.</p>
+      </section>
+      <form onSubmit={save} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+        <div>
+          <h2 className="text-lg font-bold">Profile and login credentials</h2>
+          <p className="mt-1 text-sm text-slate-500">Enter your current password to confirm any account change.</p>
+        </div>
+        <div className="mt-6 grid gap-5 sm:grid-cols-2">
+          <label className="block text-sm font-semibold text-slate-700">
+            Admin name
+            <input autoComplete="name" required maxLength={80} value={name} onChange={(event) => setName(event.target.value)} className="mt-1 h-11 w-full rounded-lg border border-slate-300 px-3 font-normal outline-none focus:border-violet-600 focus:ring-2 focus:ring-violet-100" />
+          </label>
+          <label className="block text-sm font-semibold text-slate-700">
+            Login email
+            <input autoComplete="username" required type="email" maxLength={254} value={email} onChange={(event) => setEmail(event.target.value)} className="mt-1 h-11 w-full rounded-lg border border-slate-300 px-3 font-normal outline-none focus:border-violet-600 focus:ring-2 focus:ring-violet-100" />
+          </label>
+          <label className="block text-sm font-semibold text-slate-700 sm:col-span-2">
+            Current password
+            <input autoComplete="current-password" required type="password" value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} className="mt-1 h-11 w-full rounded-lg border border-slate-300 px-3 font-normal outline-none focus:border-violet-600 focus:ring-2 focus:ring-violet-100" />
+          </label>
+          <label className="block text-sm font-semibold text-slate-700">
+            New password <span className="font-normal text-slate-400">(optional)</span>
+            <input autoComplete="new-password" minLength={12} type="password" value={newPassword} onChange={(event) => setNewPassword(event.target.value)} className="mt-1 h-11 w-full rounded-lg border border-slate-300 px-3 font-normal outline-none focus:border-violet-600 focus:ring-2 focus:ring-violet-100" />
+            <span className="mt-1 block text-xs font-normal text-slate-500">Leave blank to keep your current password. New passwords need at least 12 characters.</span>
+          </label>
+          <label className="block text-sm font-semibold text-slate-700">
+            Confirm new password
+            <input autoComplete="new-password" type="password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} className="mt-1 h-11 w-full rounded-lg border border-slate-300 px-3 font-normal outline-none focus:border-violet-600 focus:ring-2 focus:ring-violet-100" />
+          </label>
+        </div>
+        {error && <p role="alert" className="mt-5 rounded-lg bg-red-50 px-3 py-2.5 text-sm font-semibold text-red-700">{error}</p>}
+        {message && <p role="status" className="mt-5 rounded-lg bg-emerald-50 px-3 py-2.5 text-sm font-semibold text-emerald-800">{message}</p>}
+        <div className="mt-6 border-t border-slate-100 pt-5">
+          <button disabled={busy} className="rounded-lg bg-[#21156a] px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-[#30228a] disabled:opacity-60">{busy ? "Updating account..." : "Update admin account"}</button>
+        </div>
+      </form>
     </div>
   );
 }
