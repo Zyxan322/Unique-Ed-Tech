@@ -1,6 +1,6 @@
 import { v2 as cloudinary } from "cloudinary";
 import { createSession, getCookie, hashPassword, hashToken, requireAdmin, sessionCookie, SESSION_COOKIE, verifyPassword } from "./cms-auth";
-import { migrateCms, query } from "./cms-db";
+import { migrateCms, query, transaction } from "./cms-db";
 import { cmsPageSeeds, defaultSiteSettings, getSeedMedia, getSeedSections } from "./cms-content";
 
 const json = (value: unknown, status = 200, headers: HeadersInit = {}) =>
@@ -63,6 +63,29 @@ function findExactStrings(value: unknown, target: string, path: string, matches:
   } else if (value && typeof value === "object") {
     Object.entries(value).forEach(([key, item]) => findExactStrings(item, target, `${path}.${key}`, matches));
   }
+}
+
+function replaceExactStrings(value: unknown, target: string, replacement: string): { value: unknown; count: number } {
+  if (value === target) return { value: replacement, count: 1 };
+  if (Array.isArray(value)) {
+    let count = 0;
+    const updated = value.map((item) => {
+      const result = replaceExactStrings(item, target, replacement);
+      count += result.count;
+      return result.value;
+    });
+    return { value: updated, count };
+  }
+  if (value && typeof value === "object") {
+    let count = 0;
+    const updated = Object.fromEntries(Object.entries(value).map(([key, item]) => {
+      const result = replaceExactStrings(item, target, replacement);
+      count += result.count;
+      return [key, result.value];
+    }));
+    return { value: updated, count };
+  }
+  return { value, count: 0 };
 }
 
 async function mediaUsage(url: string) {
@@ -440,6 +463,33 @@ export async function handleCmsApi(request: Request): Promise<Response> {
     return json({ ok: true });
   }
 
+  if (path.startsWith("/sections/") && path.endsWith("/reset") && method === "POST") {
+    const sectionId = path.slice("/sections/".length, -"/reset".length);
+    const result = await query<{ id: string; key: string; page_slug: string }>(
+      `SELECT section.id, section.key, page.slug AS page_slug
+         FROM page_sections AS section
+         JOIN pages AS page ON page.id = section.page_id
+        WHERE section.id = $1`,
+      [sectionId],
+    );
+    const section = result.rows[0];
+    if (!section) return error("Could not restore defaults: page section not found", 404);
+    const pageSeed = cmsPageSeeds.find((page) => page.slug === section.page_slug);
+    const defaultSection = pageSeed && getSeedSections(pageSeed.published).find((item) => item.key === section.key);
+    if (!defaultSection) return error("Could not restore defaults: no default content exists for this section", 404);
+
+    await query(
+      "UPDATE page_sections SET draft = $1::jsonb, updated_at = NOW() WHERE id = $2",
+      [JSON.stringify(defaultSection.value), sectionId],
+    );
+    await query(
+      `INSERT INTO activity_logs (user_id, action, entity_type, entity_id, metadata)
+       VALUES ($1, 'cms.section.restore_defaults', 'page_section', $2, $3::jsonb)`,
+      [admin.id, sectionId, JSON.stringify({ pageSlug: section.page_slug, key: section.key })],
+    );
+    return json({ ok: true, draft: defaultSection.value });
+  }
+
   if (path.startsWith("/sections/") && method === "POST") {
     const sectionId = path.slice("/sections/".length);
     const body = (await readJson(request)) as { draft?: unknown; publish?: boolean } | null;
@@ -478,14 +528,136 @@ export async function handleCmsApi(request: Request): Promise<Response> {
     return json(media);
   }
 
-  if (path.startsWith("/media/") && ["PATCH", "DELETE"].includes(method)) {
+  if (path.startsWith("/media/") && ["PATCH", "PUT", "DELETE"].includes(method)) {
     const mediaId = path.slice("/media/".length);
-    const result = await query<{ id: string; url: string; public_id: string | null }>(
-      "SELECT id, url, public_id FROM media_assets WHERE id = $1",
+    const result = await query<{ id: string; url: string; public_id: string | null; alt_text: string }>(
+      "SELECT id, url, public_id, alt_text FROM media_assets WHERE id = $1",
       [mediaId],
     );
     const asset = result.rows[0];
     if (!asset) return error("Media asset not found", 404);
+
+    if (method === "PUT") {
+      if (!process.env["CLOUDINARY_CLOUD_NAME"] || !process.env["CLOUDINARY_API_KEY"] || !process.env["CLOUDINARY_API_SECRET"]) {
+        return error("Cloudinary is not configured", 503);
+      }
+      const body = await readJson(request) as { dataUrl?: unknown; altText?: unknown } | null;
+      if (
+        !body ||
+        typeof body.dataUrl !== "string" ||
+        body.dataUrl.length > 14 * 1024 * 1024 ||
+        !/^data:image\/(?:jpeg|png|webp|svg\+xml);base64,/i.test(body.dataUrl)
+      ) {
+        return error("Choose a valid JPG, PNG, WebP, or SVG image up to 10 MB");
+      }
+      if (body.altText !== undefined && (typeof body.altText !== "string" || body.altText.length > 500)) {
+        return error("Alt text must be a string of 500 characters or fewer");
+      }
+
+      cloudinary.config({
+        cloud_name: process.env["CLOUDINARY_CLOUD_NAME"],
+        api_key: process.env["CLOUDINARY_API_KEY"],
+        api_secret: process.env["CLOUDINARY_API_SECRET"],
+      });
+      const uploaded = await cloudinary.uploader.upload(body.dataUrl, {
+        folder: process.env["CLOUDINARY_FOLDER"] || "unique-edtech",
+        resource_type: "image",
+      });
+
+      let replacementCount = 0;
+      let updatedAsset: Record<string, unknown> | undefined;
+      try {
+        updatedAsset = await transaction(async (client) => {
+          const pages = await client.query<{ id: string; draft: unknown; published: unknown }>(
+            "SELECT id, draft, published FROM pages",
+          );
+          for (const page of pages.rows) {
+            const draft = replaceExactStrings(page.draft, asset.url, uploaded.secure_url);
+            const published = replaceExactStrings(page.published, asset.url, uploaded.secure_url);
+            replacementCount += draft.count + published.count;
+            if (draft.count || published.count) {
+              await client.query(
+                "UPDATE pages SET draft = $1::jsonb, published = $2::jsonb, updated_at = NOW() WHERE id = $3",
+                [JSON.stringify(draft.value), JSON.stringify(published.value), page.id],
+              );
+            }
+          }
+
+          const sections = await client.query<{ id: string; draft: unknown; published: unknown }>(
+            "SELECT id, draft, published FROM page_sections",
+          );
+          for (const section of sections.rows) {
+            const draft = replaceExactStrings(section.draft, asset.url, uploaded.secure_url);
+            const published = replaceExactStrings(section.published, asset.url, uploaded.secure_url);
+            replacementCount += draft.count + published.count;
+            if (draft.count || published.count) {
+              await client.query(
+                "UPDATE page_sections SET draft = $1::jsonb, published = $2::jsonb, updated_at = NOW() WHERE id = $3",
+                [JSON.stringify(draft.value), JSON.stringify(published.value), section.id],
+              );
+            }
+          }
+
+          const settings = await client.query<{ key: string; value: unknown }>(
+            "SELECT key, value FROM site_settings",
+          );
+          for (const setting of settings.rows) {
+            const updated = replaceExactStrings(setting.value, asset.url, uploaded.secure_url);
+            replacementCount += updated.count;
+            if (updated.count) {
+              await client.query(
+                "UPDATE site_settings SET value = $1::jsonb, updated_at = NOW() WHERE key = $2",
+                [JSON.stringify(updated.value), setting.key],
+              );
+            }
+          }
+
+          const updated = await client.query<Record<string, unknown>>(
+            `UPDATE media_assets
+                SET url = $1, public_id = $2, alt_text = $3, width = $4, height = $5,
+                    bytes = $6, format = $7, updated_at = NOW()
+              WHERE id = $8
+              RETURNING *`,
+            [
+              uploaded.secure_url,
+              uploaded.public_id,
+              typeof body.altText === "string" ? body.altText : asset.alt_text,
+              uploaded.width ?? null,
+              uploaded.height ?? null,
+              uploaded.bytes ?? null,
+              uploaded.format ?? null,
+              mediaId,
+            ],
+          );
+          await client.query(
+            `INSERT INTO activity_logs (user_id, action, entity_type, entity_id, metadata)
+             VALUES ($1, 'cms.media.replace', 'media', $2, $3::jsonb)`,
+            [admin.id, mediaId, JSON.stringify({ referencesUpdated: replacementCount })],
+          );
+          if (!updated.rows[0]) throw new Error("Media asset disappeared during replacement.");
+          return updated.rows[0];
+        });
+      } catch (error) {
+        try {
+          await cloudinary.uploader.destroy(uploaded.public_id, { resource_type: "image" });
+        } catch (cleanupError) {
+          console.error("Could not clean up an unreferenced replacement image.", cleanupError);
+        }
+        throw error;
+      }
+
+      let cleanupWarning = false;
+      if (asset.public_id && asset.public_id !== uploaded.public_id) {
+        try {
+          const deleted = await cloudinary.uploader.destroy(asset.public_id, { resource_type: "image" });
+          cleanupWarning = deleted.result !== "ok" && deleted.result !== "not found";
+        } catch (cleanupError) {
+          console.error("Could not delete the previous Cloudinary image after replacement.", cleanupError);
+          cleanupWarning = true;
+        }
+      }
+      return json({ asset: updatedAsset, referencesUpdated: replacementCount, cleanupWarning });
+    }
 
     if (method === "PATCH") {
       const body = (await readJson(request)) as { altText?: unknown } | null;

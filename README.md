@@ -41,6 +41,10 @@ Open `/admin/login`, choose "First-time secure setup", and enter the setup token
 
 The CMS allows one primary administrator account. Update its name, login email, and password from the **Admin Account** panel; changes require the current password and sign out other active sessions.
 
+In the page editor, **Restore defaults** replaces the selected section’s saved draft with its original seeded content; publish separately to make that reset live.
+
+In the **Media Library**, replacing an image updates its URL in saved and published page content, sections, and site settings. Cloudinary must be configured for uploads and replacements.
+
 ## Built with
 
 - TanStack Start

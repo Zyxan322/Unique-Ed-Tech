@@ -11,6 +11,7 @@ import {
   LogOut,
   Megaphone,
   Menu,
+  RotateCcw,
   UserRound,
   Save,
   Send,
@@ -25,6 +26,7 @@ type CmsSection = { id: string; key: string; label: string; type: string; draft:
 type CmsPage = { id: string; slug: string; title: string; status: string; updated_at: string; sections: CmsSection[] };
 type Enquiry = { id: string; form_type: "contact" | "admission"; payload: Record<string, string>; status: "new" | "reviewed" | "closed"; created_at: string; updated_at: string };
 type Announcement = { id: string; title: string; body: string; status: "draft" | "published"; starts_at: string | null; ends_at: string | null; created_at: string; updated_at: string };
+const supportedImageTypes = ["image/jpeg", "image/png", "image/webp", "image/svg+xml"];
 
 async function responseMessage(response: Response, fallback: string) {
   try {
@@ -33,6 +35,15 @@ async function responseMessage(response: Response, fallback: string) {
   } catch {
     return fallback;
   }
+}
+
+function readImageDataUrl(file: File) {
+  return new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(new Error("Could not read the selected image."));
+    reader.readAsDataURL(file);
+  });
 }
 
 export const Route = createFileRoute("/admin/$")({
@@ -544,6 +555,25 @@ function PagesEditor() {
     }
   };
 
+  const restoreDefaults = async () => {
+    if (!section) return;
+    if (!window.confirm(`Restore the default content for "${section.label}"? Its saved draft will be replaced, but live content will stay unchanged until you publish.`)) return;
+    setBusy(true);
+    setMessage("");
+    try {
+      const response = await fetch(`/api/cms/sections/${section.id}/reset`, { method: "POST" });
+      if (!response.ok) throw new Error(await responseMessage(response, "Could not restore the default content."));
+      const result = await response.json() as { draft: JsonValue };
+      setDraft(result.draft);
+      await load();
+      setMessage("Default draft restored. Publish it to update the live website.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Could not restore the default content.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const reorderSections = async (index: number, direction: -1 | 1) => {
     if (!selected) return;
     const sections = [...selected.sections];
@@ -621,6 +651,7 @@ function PagesEditor() {
           <div className="mt-5 space-y-4"><AdminJsonEditor label={section.label} value={draft} onChange={setDraft} media={media} withVisibility /></div>
           <div className="mt-5 flex flex-wrap gap-3 border-t border-slate-100 pt-4">
             <button disabled={busy} onClick={() => save(false)} className="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-bold disabled:opacity-60"><Save className="size-4" /> Save draft</button>
+            <button disabled={busy} onClick={restoreDefaults} className="inline-flex items-center gap-2 rounded-lg border border-amber-300 px-4 py-2.5 text-sm font-bold text-amber-800 hover:bg-amber-50 disabled:opacity-60"><RotateCcw className="size-4" /> Restore defaults</button>
             <button disabled={busy} onClick={() => save(true)} className="inline-flex items-center gap-2 rounded-lg bg-[#21156a] px-4 py-2.5 text-sm font-bold text-white disabled:opacity-60"><Send className="size-4" /> Publish</button>
           </div>
         </> : <div className="grid min-h-72 place-items-center text-sm text-slate-500">Select a page and section to edit.</div>}
@@ -848,7 +879,7 @@ function MediaLibrary() {
 
   const uploadFile = async (file: File | undefined) => {
     if (!file) return;
-    if (!["image/jpeg", "image/png", "image/webp", "image/svg+xml"].includes(file.type)) {
+    if (!supportedImageTypes.includes(file.type)) {
       setMessage("Unsupported file type.");
       return;
     }
@@ -859,18 +890,46 @@ function MediaLibrary() {
     setBusy(true);
     setMessage("");
     try {
-      const dataUrl = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result));
-        reader.onerror = () => reject(new Error("Could not read the selected image."));
-        reader.readAsDataURL(file);
-      });
+      const dataUrl = await readImageDataUrl(file);
       const response = await fetch("/api/cms/media/upload", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ dataUrl, altText: file.name }) });
       if (!response.ok) throw new Error(await responseMessage(response, "Image upload failed."));
       await load();
       setMessage("Image uploaded to persistent media storage.");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Image upload failed.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const replaceImage = async (item: (typeof media)[number], file: File | undefined) => {
+    if (!file) return;
+    if (!supportedImageTypes.includes(file.type)) {
+      setMessage("Unsupported file type.");
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      setMessage("Images must be 10 MB or smaller.");
+      return;
+    }
+    if (item.usage.length && !window.confirm(`Replace this image in all ${item.usage.length} places where it is used?`)) return;
+    setBusy(true);
+    setMessage("");
+    try {
+      const dataUrl = await readImageDataUrl(file);
+      const response = await fetch(`/api/cms/media/${item.id}`, {
+        method: "PUT",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ dataUrl, altText: altText[item.id] ?? item.alt_text ?? "" }),
+      });
+      if (!response.ok) throw new Error(await responseMessage(response, "Could not replace the image."));
+      const result = await response.json() as { referencesUpdated: number; cleanupWarning: boolean };
+      await load();
+      setMessage(result.cleanupWarning
+        ? `Image replaced in ${result.referencesUpdated} references, but the previous Cloudinary file could not be deleted.`
+        : `Image replaced in ${result.referencesUpdated} website references.`);
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Could not replace the image.");
     } finally {
       setBusy(false);
     }
@@ -940,6 +999,10 @@ function MediaLibrary() {
             </div>
             <div className="flex gap-2">
               <button disabled={busy} onClick={() => saveAltText(item)} className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-xs font-bold disabled:opacity-50">Save alt text</button>
+              <label className={`cursor-pointer rounded-lg border border-violet-200 px-3 py-2 text-center text-xs font-bold text-violet-800 hover:bg-violet-50 ${busy ? "pointer-events-none opacity-50" : ""}`}>
+                Replace image
+                <input type="file" accept="image/jpeg,image/png,image/webp,image/svg+xml" className="hidden" disabled={busy} onChange={(event) => { void replaceImage(item, event.target.files?.[0]); event.currentTarget.value = ""; }} />
+              </label>
               <button disabled={busy || item.usage.length > 0} onClick={() => deleteImage(item)} className="rounded-lg border border-red-200 px-3 py-2 text-xs font-bold text-red-700 disabled:opacity-40">Delete</button>
             </div>
           </div>
