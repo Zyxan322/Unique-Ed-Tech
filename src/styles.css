@@ -190,6 +190,10 @@
 @keyframes it-courses-popup-fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes it-courses-popup-enter { from { opacity: 0; transform: translate(-50%, -48%) scale(.97); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
 
+.social-link-instagram {
+  background: linear-gradient(135deg, #833ab4 0%, #fd1d1d 50%, #fcb045 100%);
+}
+
 .announcement-ticker {
   display: flex;
   width: 100%;
@@ -230,7 +234,7 @@
 .announcement-ticker-track {
   display: flex;
   width: max-content;
-  animation: announcement-scroll var(--ticker-duration, 36s) linear infinite;
+  animation: announcement-scroll var(--ticker-duration, 24s) linear infinite;
   will-change: transform;
 }
 

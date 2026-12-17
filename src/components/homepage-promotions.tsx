@@ -47,7 +47,7 @@ export type ItCourses = {
 const defaultTicker: AnnouncementTicker = {
   enabled: true,
   label: "ANNOUNCEMENTS",
-  speed: 36,
+  speed: 24,
   announcements: [
     "Shaping Bright Futures Through Quality Education.",
     "Admissions Open – Join Unique School System.",
@@ -104,7 +104,7 @@ export function HomepagePromotions({ published }: { published?: Record<string, u
           <div className="announcement-ticker-window">
             <div
               className="announcement-ticker-track"
-              style={{ "--ticker-duration": `${Math.max(12, Number(ticker.speed) || 36)}s` } as CSSProperties}
+              style={{ "--ticker-duration": `${Math.max(12, Number(ticker.speed) || 24)}s` } as CSSProperties}
             >
               {[0, 1, 2, 3].map((copy) => (
                 <div className="announcement-ticker-copy" key={copy} aria-hidden={copy === 1}>
