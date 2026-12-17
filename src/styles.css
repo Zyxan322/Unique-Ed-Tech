@@ -570,7 +570,7 @@
 .nav-dropdown-root:hover, .nav-dropdown-root:focus-visible, .nav-dropdown-link:hover, .nav-dropdown-link:focus-visible { background: rgba(255, 255, 255, .06); color: var(--brand-gold); }
 .nav-dropdown-link:hover, .nav-dropdown-link:focus-visible { transform: translateX(2px); }
 .nav-dropdown-root:hover svg, .nav-dropdown-root:focus-visible svg, .nav-dropdown-link:hover svg, .nav-dropdown-link:focus-visible svg { opacity: 1; transform: translateX(0); }
-.mobile-nav { background: radial-gradient(ellipse at 92% 8%, rgba(212, 175, 55, .12), transparent 32%), var(--header-blue); }
+.mobile-nav { --header-blue: #0b1f3a; background: radial-gradient(ellipse at 92% 8%, rgba(212, 175, 55, .12), transparent 32%), var(--header-blue); }
 .mobile-subnav { animation: nav-dropdown-in .18s ease-out both; }
 .cta-button:hover svg { transform: translateX(3px); }
 .cta-button svg { transition: transform .25s ease; }
