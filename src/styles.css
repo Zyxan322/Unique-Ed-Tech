@@ -588,14 +588,12 @@
   .fog-section::after { height: 88px; bottom: -44px; opacity: .5; }
 }
 
-/* ===== Cinematic 3D scroll depth ===== */
-.hero-3d { --hero-p: 0; perspective: 1200px; }
-.hero-layer-bg { transform: translate3d(0, calc(var(--hero-p) * 18%), 0) scale(calc(1 + var(--hero-p) * .12)); will-change: transform; }
-.hero-layer-fg { transform: translate3d(0, calc(var(--hero-p) * -120px), calc(var(--hero-p) * 80px)) rotateX(calc(var(--hero-p) * 6deg)); opacity: calc(1 - var(--hero-p) * 1.3); transform-style: preserve-3d; animation: hero-enter 1.2s cubic-bezier(.2,.8,.2,1) both; }
-.hero-layer-float { transform: translate3d(0, calc(var(--hero-p) * -220px), 0) rotateY(calc(var(--hero-p) * -12deg)); }
-.hero-particles span { position: absolute; border-radius: 9999px; background: color-mix(in oklab, var(--brand-gold) 70%, white); opacity: .35; filter: blur(.5px); animation: particle-float 12s ease-in-out infinite; transform: translate3d(0, calc(var(--hero-p) * -300px), 0); }
-@keyframes particle-float { 0%,100% { translate: 0 0; } 50% { translate: 14px -28px; } }
-@keyframes hero-enter { from { opacity: 0; filter: blur(8px); transform: translate3d(0,40px,-120px) rotateX(10deg); } }
+/* Keep the video layer stable while preserving lightweight entrance motion. */
+.hero-layer-bg { transform: none; }
+.hero-layer-fg { animation: hero-enter 1s cubic-bezier(.2,.8,.2,1) both; }
+.hero-layer-float { transform: none; }
+.hero-particles span { position: absolute; border-radius: 9999px; background: color-mix(in oklab, var(--brand-gold) 70%, white); opacity: .35; }
+@keyframes hero-enter { from { opacity: 0; transform: translate3d(0,24px,0); } to { opacity: 1; transform: translate3d(0,0,0); } }
 .parallax-media { transform: translate3d(0, var(--parallax-y, 0px), 0) scale(1.06); will-change: transform; }
 @keyframes depth-in { from { opacity: .45; transform: translate3d(0,32px,0) scale(.98); } to { opacity: 1; transform: none; } }
 @keyframes depth-out { to { opacity: .6; transform: perspective(1400px) translate3d(0,-30px,-60px) rotateX(-4deg) scale(.97); } }
@@ -605,7 +603,7 @@
 }
 @media (max-width: 768px) {
   .hero-particles { display: none; }
-  .hero-layer-bg, .hero-layer-fg, .hero-layer-float { transform: none; will-change: auto; }
+  .hero-layer-bg, .hero-layer-fg, .hero-layer-float { transform: none; }
   main section:not(.hero-3d) img.card-media { animation: none; }
 }
 

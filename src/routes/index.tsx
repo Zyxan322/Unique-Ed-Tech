@@ -41,26 +41,7 @@ function HomePage() {
   const heroRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
 
-  useEffect(() => {
-    const el = heroRef.current;
-    if (!el || window.matchMedia("(max-width: 768px)").matches) return;
-    let raf = 0;
-    let lastP = -1;
-    const update = () => {
-      raf = 0;
-      const p = Math.min(1, Math.max(0, window.scrollY / el.offsetHeight));
-      const rounded = Math.round(p * 1000) / 1000;
-      if (rounded !== lastP) {
-        lastP = rounded;
-        el.style.setProperty("--hero-p", rounded.toFixed(3));
-      }
-    };
-    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
-    update(); window.addEventListener("scroll", onScroll, { passive: true });
-    return () => { window.removeEventListener("scroll", onScroll); if (raf) cancelAnimationFrame(raf); };
-  }, []);
-
-  // Start the large background video after the poster has had time to paint.
+  // Let the poster paint, then load the smaller looping video.
   useEffect(() => {
     const heroEl = heroRef.current;
     const videoEl = videoRef.current;
@@ -86,7 +67,7 @@ function HomePage() {
             startTimer = window.setTimeout(() => {
               startTimer = 0;
               playVideo();
-            }, 1800);
+            }, 450);
           } else if (videoEl.src) {
             playVideo();
           }
