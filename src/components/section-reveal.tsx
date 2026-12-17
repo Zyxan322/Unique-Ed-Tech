@@ -3,6 +3,35 @@ import { cn } from "@/lib/utils";
 
 type RevealDirection = "up" | "down" | "left" | "right" | "scale" | "clip" | "curtain";
 
+const nearViewportCallbacks = new Map<Element, () => void>();
+let nearViewportObserver: IntersectionObserver | undefined;
+
+function runWhenNearViewport(node: Element, callback: () => void) {
+  if (typeof IntersectionObserver === "undefined") {
+    callback();
+    return () => {};
+  }
+
+  nearViewportCallbacks.set(node, callback);
+  if (!nearViewportObserver) {
+    nearViewportObserver = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        nearViewportObserver?.unobserve(entry.target);
+        const onVisible = nearViewportCallbacks.get(entry.target);
+        nearViewportCallbacks.delete(entry.target);
+        onVisible?.();
+      }
+    }, { rootMargin: "200px 0px" });
+  }
+  nearViewportObserver.observe(node);
+
+  return () => {
+    nearViewportCallbacks.delete(node);
+    nearViewportObserver?.unobserve(node);
+  };
+}
+
 export function SectionReveal({
   children,
   className,
@@ -34,31 +63,33 @@ export function SectionReveal({
 
     const isMask = direction === "clip" || direction === "curtain";
 
-    import("@/lib/gsap").then(({ gsap }) => {
-      if (cancelled || !node.isConnected) return;
-      const ctx = gsap.context(() => {
-        gsap.fromTo(node, fromVars, {
-          x: 0,
-          y: 0,
-          scale: 1,
-          opacity: 1,
-          ...(isMask ? { clipPath: "inset(0% 0% 0% 0% round 1rem)" } : {}),
-          duration: isMask ? 1.15 : 0.9,
-          delay: delay / 1000,
-          ease: "power3.out",
-          clearProps: "transform",
-          scrollTrigger: {
-            trigger: node,
-            start: "top 88%",
-            toggleActions: "play none none reverse",
-          },
+    const stopObserving = runWhenNearViewport(node, () => {
+      import("@/lib/gsap").then(({ gsap }) => {
+        if (cancelled || !node.isConnected) return;
+        const ctx = gsap.context(() => {
+          gsap.fromTo(node, fromVars, {
+            x: 0,
+            y: 0,
+            scale: 1,
+            opacity: 1,
+            ...(isMask ? { clipPath: "inset(0% 0% 0% 0% round 1rem)" } : {}),
+            duration: isMask ? 1.15 : 0.9,
+            delay: delay / 1000,
+            ease: "power3.out",
+            clearProps: "transform",
+            scrollTrigger: {
+              trigger: node,
+              start: "top 88%",
+              toggleActions: "play none none reverse",
+            },
+          });
         });
-      }, ref);
-      revertContext = () => ctx.revert();
+        revertContext = () => ctx.revert();
+      });
     });
-
     return () => {
       cancelled = true;
+      stopObserving();
       revertContext?.();
     };
   }, [delay, direction]);
@@ -93,32 +124,35 @@ export function StaggerHeading({
 
     let cancelled = false;
     let revertContext: (() => void) | undefined;
-    import("@/lib/gsap").then(({ gsap }) => {
-      if (cancelled || !node.isConnected) return;
-      const ctx = gsap.context(() => {
-        gsap.fromTo(
-          wordSpans,
-          { yPercent: 110, opacity: 0 },
-          {
-            yPercent: 0,
-            opacity: 1,
-            duration: 0.85,
-            stagger: 0.055,
-            ease: "power3.out",
-            clearProps: "transform",
-            scrollTrigger: {
-              trigger: node,
-              start: "top 88%",
-              toggleActions: "play none none reverse",
+    const stopObserving = runWhenNearViewport(node, () => {
+      import("@/lib/gsap").then(({ gsap }) => {
+        if (cancelled || !node.isConnected) return;
+        const ctx = gsap.context(() => {
+          gsap.fromTo(
+            wordSpans,
+            { yPercent: 110, opacity: 0 },
+            {
+              yPercent: 0,
+              opacity: 1,
+              duration: 0.85,
+              stagger: 0.055,
+              ease: "power3.out",
+              clearProps: "transform",
+              scrollTrigger: {
+                trigger: node,
+                start: "top 88%",
+                toggleActions: "play none none reverse",
+              },
             },
-          },
-        );
-      }, ref);
-      revertContext = () => ctx.revert();
+          );
+        }, ref);
+        revertContext = () => ctx.revert();
+      });
     });
 
     return () => {
       cancelled = true;
+      stopObserving();
       revertContext?.();
     };
   }, [text]);
@@ -203,26 +237,29 @@ export function AnimatedCounter({
     const counter = { val: 0 };
     let cancelled = false;
     let revertContext: (() => void) | undefined;
-    import("@/lib/gsap").then(({ gsap }) => {
-      if (cancelled || !node.isConnected) return;
-      const ctx = gsap.context(() => {
-        gsap.to(counter, {
-          val: value,
-          duration,
-          ease: "power2.out",
-          onUpdate: () => setDisplay(Math.round(counter.val)),
-          scrollTrigger: {
-            trigger: node,
-            start: "top 90%",
-            once: true,
-          },
+    const stopObserving = runWhenNearViewport(node, () => {
+      import("@/lib/gsap").then(({ gsap }) => {
+        if (cancelled || !node.isConnected) return;
+        const ctx = gsap.context(() => {
+          gsap.to(counter, {
+            val: value,
+            duration,
+            ease: "power2.out",
+            onUpdate: () => setDisplay(Math.round(counter.val)),
+            scrollTrigger: {
+              trigger: node,
+              start: "top 90%",
+              once: true,
+            },
+          });
         });
-      }, ref);
-      revertContext = () => ctx.revert();
+        revertContext = () => ctx.revert();
+      });
     });
 
     return () => {
       cancelled = true;
+      stopObserving();
       revertContext?.();
     };
   }, [value, duration]);
