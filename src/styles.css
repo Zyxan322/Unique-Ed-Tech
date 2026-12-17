@@ -634,7 +634,12 @@
   .hero-layer-bg, .hero-layer-fg, .hero-layer-float, .hero-particles span { transform: none !important; animation: none !important; opacity: 1; }
   main section, main img, .premium-footer { animation: none !important; }
 }
-@media (max-width: 768px) { .hero-particles { display: none; } main section:not(.hero-3d) img.card-media { animation: none; } }
+@media (max-width: 768px) {
+  .hero-particles { display: none; }
+  .hero-layer-bg, .hero-layer-fg, .hero-layer-float { transform: none; will-change: auto; }
+  .hero-layer-fg { animation: none; }
+  main section:not(.hero-3d) img.card-media { animation: none; }
+}
 
 /* ==========================================================================
    Opera-Inspired SVG Aurora — Flowing Curved Light Ribbon Animations

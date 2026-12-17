@@ -43,7 +43,7 @@ The CMS allows one primary administrator account. Update its name, login email, 
 
 In the page editor, **Restore defaults** replaces the selected section’s saved draft with its original seeded content; publish separately to make that reset live.
 
-In the **Media Library**, replacing an image updates its URL in saved and published page content, sections, and site settings. Cloudinary must be configured for uploads and replacements.
+In the **Media Library** and **Manage Pages**, image uploads and replacements are limited to 1 MB. Media Library replacements update the URL in saved and published page content, sections, and site settings. Cloudinary must be configured for uploads and replacements.
 
 ## Built with
 

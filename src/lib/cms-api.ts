@@ -12,6 +12,17 @@ const json = (value: unknown, status = 200, headers: HeadersInit = {}) =>
 const error = (message: string, status = 400) => json({ error: message }, status);
 const loginAttempts = new Map<string, { count: number; resetAt: number }>();
 const submissionAttempts = new Map<string, { count: number; resetAt: number }>();
+const maxCmsImageBytes = 1024 * 1024;
+
+function isValidCmsImageDataUrl(value: unknown): value is string {
+  if (typeof value !== "string") return false;
+  const match = /^data:image\/(?:jpeg|png|webp|svg\+xml);base64,([A-Za-z0-9+/]+={0,2})$/i.exec(value);
+  if (!match) return false;
+  const encoded = match[1]!;
+  if (encoded.length % 4 !== 0) return false;
+  const padding = encoded.endsWith("==") ? 2 : encoded.endsWith("=") ? 1 : 0;
+  return encoded.length * 3 / 4 - padding <= maxCmsImageBytes;
+}
 
 function validateSubmission(value: unknown) {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
@@ -542,13 +553,8 @@ export async function handleCmsApi(request: Request): Promise<Response> {
         return error("Cloudinary is not configured", 503);
       }
       const body = await readJson(request) as { dataUrl?: unknown; altText?: unknown } | null;
-      if (
-        !body ||
-        typeof body.dataUrl !== "string" ||
-        body.dataUrl.length > 14 * 1024 * 1024 ||
-        !/^data:image\/(?:jpeg|png|webp|svg\+xml);base64,/i.test(body.dataUrl)
-      ) {
-        return error("Choose a valid JPG, PNG, WebP, or SVG image up to 10 MB");
+      if (!body || !isValidCmsImageDataUrl(body.dataUrl)) {
+        return error("Choose a valid JPG, PNG, WebP, or SVG image up to 1 MB");
       }
       if (body.altText !== undefined && (typeof body.altText !== "string" || body.altText.length > 500)) {
         return error("Alt text must be a string of 500 characters or fewer");
@@ -703,8 +709,10 @@ export async function handleCmsApi(request: Request): Promise<Response> {
     if (!process.env["CLOUDINARY_CLOUD_NAME"] || !process.env["CLOUDINARY_API_KEY"] || !process.env["CLOUDINARY_API_SECRET"]) {
       return error("Cloudinary is not configured", 503);
     }
-    const body = (await readJson(request)) as { dataUrl?: string; altText?: string } | null;
-    if (!body?.dataUrl?.startsWith("data:image/")) return error("A valid image data URL is required");
+    const body = (await readJson(request)) as { dataUrl?: unknown; altText?: string } | null;
+    if (!body || !isValidCmsImageDataUrl(body.dataUrl)) {
+      return error("Choose a valid JPG, PNG, WebP, or SVG image up to 1 MB");
+    }
     cloudinary.config({
       cloud_name: process.env["CLOUDINARY_CLOUD_NAME"],
       api_key: process.env["CLOUDINARY_API_KEY"],

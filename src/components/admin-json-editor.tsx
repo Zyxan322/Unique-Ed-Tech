@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 export type JsonValue =
   null | boolean | number | string | JsonValue[] | { [key: string]: JsonValue };
@@ -10,11 +10,14 @@ type Props = {
   onChange: (value: JsonValue) => void;
   onRemove?: () => void;
   media?: MediaOption[];
+  onImageUpload?: ((file: File) => Promise<string>) | undefined;
   depth?: number;
   withVisibility?: boolean;
 };
 
 const isImageField = (label: string) => /image|photo|artwork|logo|thumbnail/i.test(label);
+const maxImageUploadBytes = 1024 * 1024;
+const supportedImageTypes = ["image/jpeg", "image/png", "image/webp", "image/svg+xml"];
 
 function emptyLike(value: JsonValue): JsonValue {
   if (Array.isArray(value)) return [];
@@ -80,10 +83,14 @@ export function AdminJsonEditor({
   onChange,
   onRemove,
   media = [],
+  onImageUpload,
   depth = 0,
   withVisibility = false,
 }: Props) {
   const [newKey, setNewKey] = useState("");
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const [imageError, setImageError] = useState("");
+  const imageInput = useRef<HTMLInputElement>(null);
   const fieldLabel = label.replace(/([a-z])([A-Z])/g, "$1 $2").replaceAll("_", " ");
 
   if (Array.isArray(value)) {
@@ -151,6 +158,7 @@ export function AdminJsonEditor({
                 value={item}
                 depth={depth + 1}
                 media={media}
+                onImageUpload={onImageUpload}
                 withVisibility={withVisibility}
                 onChange={(updated) =>
                   onChange(value.map((child, itemIndex) => (itemIndex === index ? updated : child)))
@@ -205,6 +213,7 @@ export function AdminJsonEditor({
               value={child}
               depth={depth + 1}
               media={media}
+              onImageUpload={onImageUpload}
               withVisibility={withVisibility}
               onChange={(updated) => onChange({ ...value, [key]: updated })}
               onRemove={() => {
@@ -243,6 +252,27 @@ export function AdminJsonEditor({
   const imageField = isImageField(label);
   const commonClass =
     "mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-violet-700 focus:ring-2 focus:ring-violet-100";
+
+  const uploadImage = async (file: File | undefined) => {
+    if (!file || !onImageUpload) return;
+    if (!supportedImageTypes.includes(file.type)) {
+      setImageError("Choose a JPG, PNG, WebP, or SVG image.");
+      return;
+    }
+    if (file.size > maxImageUploadBytes) {
+      setImageError("Images must be 1 MB or smaller.");
+      return;
+    }
+    setUploadingImage(true);
+    setImageError("");
+    try {
+      onChange(await onImageUpload(file));
+    } catch (error) {
+      setImageError(error instanceof Error ? error.message : "Could not upload this image.");
+    } finally {
+      setUploadingImage(false);
+    }
+  };
 
   return (
     <label className="block min-w-0">
@@ -298,6 +328,30 @@ export function AdminJsonEditor({
                 </option>
               ))}
             </select>
+          )}
+          {onImageUpload && (
+            <div className="mt-2">
+              <input
+                ref={imageInput}
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/svg+xml"
+                className="hidden"
+                disabled={uploadingImage}
+                onChange={(event) => {
+                  void uploadImage(event.target.files?.[0]);
+                  event.currentTarget.value = "";
+                }}
+              />
+              <button
+                type="button"
+                disabled={uploadingImage}
+                onClick={() => imageInput.current?.click()}
+                className="rounded-lg border border-violet-200 px-3 py-2 text-xs font-bold text-violet-800 hover:bg-violet-50 disabled:opacity-50"
+              >
+                {uploadingImage ? "Uploading..." : "Replace image (max 1 MB)"}
+              </button>
+              {imageError && <p role="alert" className="mt-1 text-xs font-semibold text-red-700">{imageError}</p>}
+            </div>
           )}
           {value && (
             <img

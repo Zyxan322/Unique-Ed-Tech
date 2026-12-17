@@ -27,6 +27,7 @@ type CmsPage = { id: string; slug: string; title: string; status: string; update
 type Enquiry = { id: string; form_type: "contact" | "admission"; payload: Record<string, string>; status: "new" | "reviewed" | "closed"; created_at: string; updated_at: string };
 type Announcement = { id: string; title: string; body: string; status: "draft" | "published"; starts_at: string | null; ends_at: string | null; created_at: string; updated_at: string };
 const supportedImageTypes = ["image/jpeg", "image/png", "image/webp", "image/svg+xml"];
+const maxImageUploadBytes = 1024 * 1024;
 
 async function responseMessage(response: Response, fallback: string) {
   try {
@@ -555,6 +556,21 @@ function PagesEditor() {
     }
   };
 
+  const uploadPageImage = async (file: File) => {
+    if (!supportedImageTypes.includes(file.type)) throw new Error("Choose a JPG, PNG, WebP, or SVG image.");
+    if (file.size > maxImageUploadBytes) throw new Error("Images must be 1 MB or smaller.");
+    const dataUrl = await readImageDataUrl(file);
+    const response = await fetch("/api/cms/media/upload", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ dataUrl, altText: file.name }),
+    });
+    if (!response.ok) throw new Error(await responseMessage(response, "Could not upload this image."));
+    const uploaded = await response.json() as MediaOption;
+    setMedia((current) => [uploaded, ...current.filter((item) => item.url !== uploaded.url)]);
+    return uploaded.url;
+  };
+
   const restoreDefaults = async () => {
     if (!section) return;
     if (!window.confirm(`Restore the default content for "${section.label}"? Its saved draft will be replaced, but live content will stay unchanged until you publish.`)) return;
@@ -648,7 +664,7 @@ function PagesEditor() {
             <a href={selected?.slug === "home" ? "/" : `/${selected?.slug}`} target="_blank" rel="noreferrer" className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50">Preview page</a>
           </div>
           <p className="mt-3 text-sm text-slate-500">Edit the visible fields below. Image URLs show a preview; items can be added, removed and reordered. Drafts stay private until published.</p>
-          <div className="mt-5 space-y-4"><AdminJsonEditor label={section.label} value={draft} onChange={setDraft} media={media} withVisibility /></div>
+          <div className="mt-5 space-y-4"><AdminJsonEditor label={section.label} value={draft} onChange={setDraft} media={media} onImageUpload={uploadPageImage} withVisibility /></div>
           <div className="mt-5 flex flex-wrap gap-3 border-t border-slate-100 pt-4">
             <button disabled={busy} onClick={() => save(false)} className="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-bold disabled:opacity-60"><Save className="size-4" /> Save draft</button>
             <button disabled={busy} onClick={restoreDefaults} className="inline-flex items-center gap-2 rounded-lg border border-amber-300 px-4 py-2.5 text-sm font-bold text-amber-800 hover:bg-amber-50 disabled:opacity-60"><RotateCcw className="size-4" /> Restore defaults</button>
@@ -883,8 +899,8 @@ function MediaLibrary() {
       setMessage("Unsupported file type.");
       return;
     }
-    if (file.size > 10 * 1024 * 1024) {
-      setMessage("Images must be 10 MB or smaller.");
+    if (file.size > maxImageUploadBytes) {
+      setMessage("Images must be 1 MB or smaller.");
       return;
     }
     setBusy(true);
@@ -908,8 +924,8 @@ function MediaLibrary() {
       setMessage("Unsupported file type.");
       return;
     }
-    if (file.size > 10 * 1024 * 1024) {
-      setMessage("Images must be 10 MB or smaller.");
+    if (file.size > maxImageUploadBytes) {
+      setMessage("Images must be 1 MB or smaller.");
       return;
     }
     if (item.usage.length && !window.confirm(`Replace this image in all ${item.usage.length} places where it is used?`)) return;
@@ -978,7 +994,7 @@ function MediaLibrary() {
         onDrop={(event) => { event.preventDefault(); void uploadFile(event.dataTransfer.files[0]); }}
         className="flex min-h-36 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-white text-slate-500 transition-colors hover:border-violet-400 hover:bg-violet-50/40"
       >
-        <Upload className="size-7" /><span className="mt-2 text-sm font-bold">{busy ? "Working..." : "Drop an image here or click to upload"}</span><span className="mt-1 text-xs">JPG, PNG, WebP or SVG · 10 MB max · Cloudinary required</span><input type="file" accept="image/jpeg,image/png,image/webp,image/svg+xml" className="hidden" disabled={busy} onChange={(event) => { void uploadFile(event.target.files?.[0]); event.currentTarget.value = ""; }} />
+        <Upload className="size-7" /><span className="mt-2 text-sm font-bold">{busy ? "Working..." : "Drop an image here or click to upload"}</span><span className="mt-1 text-xs">JPG, PNG, WebP or SVG · 1 MB max · Cloudinary required</span><input type="file" accept="image/jpeg,image/png,image/webp,image/svg+xml" className="hidden" disabled={busy} onChange={(event) => { void uploadFile(event.target.files?.[0]); event.currentTarget.value = ""; }} />
       </label>
       {message && <p role="status" className={`text-sm font-semibold ${message.includes("failed") || message.includes("Could not") || message.includes("cannot") || message.includes("still used") ? "text-red-700" : "text-violet-700"}`}>{message}</p>}
       <div className="flex flex-wrap items-center justify-between gap-3">

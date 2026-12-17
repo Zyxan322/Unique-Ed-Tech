@@ -38,7 +38,8 @@ function HomePage() {
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
-    const el = heroRef.current; if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const el = heroRef.current;
+    if (!el || window.matchMedia("(max-width: 768px), (prefers-reduced-motion: reduce)").matches) return;
     let raf = 0;
     let lastP = -1;
     const update = () => {
@@ -61,11 +62,12 @@ function HomePage() {
     const videoEl = videoRef.current;
     if (!heroEl || !videoEl || hero?.videoEnabled === false) return;
     if (window.matchMedia("(max-width: 767px)").matches) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     if ("connection" in navigator) {
       const connection = (navigator as Navigator & {
         connection?: { saveData?: boolean; effectiveType?: string };
       }).connection;
-      if (connection?.saveData || connection?.effectiveType?.includes("2g")) return;
+      if (connection?.saveData || (connection?.effectiveType && connection.effectiveType !== "4g")) return;
     }
 
     let startTimer = 0;
@@ -80,7 +82,7 @@ function HomePage() {
               videoEl.play().catch(() => {
                 // Autoplay policy fallback handled gracefully
               });
-            }, 350);
+            }, 1800);
           } else if (videoEl.src) {
             videoEl.play().catch(() => {
               // Autoplay policy fallback handled gracefully
