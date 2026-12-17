@@ -5,17 +5,26 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { SectionReveal } from "@/components/section-reveal";
+import { useCmsSettings } from "@/lib/use-cms-settings";
 
-const WHATSAPP_NUMBER = "923004140855";
 const empty = { name: "", phone: "", email: "", subject: "", message: "" };
 
 export function ContactForm() {
+  const settings = useCmsSettings().contact ?? {};
+  const whatsappNumber = settings.whatsappNumber || "923004140855";
+  const phone = settings.phone || "0300 4140855";
+  const phoneHref = settings.phoneHref || "+923004140855";
+  const email = settings.email || "uniquedmchapter@gmail.com";
   const [form, setForm] = useState(empty);
   const [sent, setSent] = useState<string | null>(null);
+  const [error, setError] = useState("");
+  const [sending, setSending] = useState(false);
   const set = (k: keyof typeof empty) => (e: { target: { value: string } }) => setForm((p) => ({ ...p, [k]: e.target.value }));
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
+    setSending(true);
+    setError("");
     const msg = [
       "*New Contact Message — Unique EdTech, DM Chapter G, Magnolia*",
       "",
@@ -26,9 +35,23 @@ export function ContactForm() {
       "",
       `*Message:* ${form.message}`,
     ].join("\n");
-    const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
-    window.open(url, "_blank", "noopener,noreferrer");
-    setSent(url);
+    const url = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(msg)}`;
+    try {
+      const response = await fetch("/api/cms/enquiries", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ formType: "contact", payload: form }),
+      });
+      if (!response.ok) {
+        const result = await response.json() as { error?: string };
+        throw new Error(result.error || "Your message could not be submitted.");
+      }
+      setSent(url);
+    } catch (submissionError) {
+      setError(submissionError instanceof Error ? submissionError.message : "Your message could not be submitted. Please try again.");
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -37,17 +60,17 @@ export function ContactForm() {
         <SectionReveal>
           <p className="text-xs font-bold uppercase tracking-[.2em] text-brand-red">Get in touch</p>
           <h2 className="mt-4 text-4xl font-extrabold md:text-5xl">We'd love to hear from you.</h2>
-          <p className="mt-4 text-muted-foreground">Fill in the form and pressing send will open WhatsApp with your message ready for the school office.</p>
+          <p className="mt-4 text-muted-foreground">Submit your message to the school. You can also open WhatsApp with the same details afterward.</p>
           <div className="mt-8 space-y-4">
-            <a href="tel:+923004140855" className="flex items-center gap-3 font-semibold"><Phone className="text-brand-red" /> 0300 4140855</a>
-            <a href="mailto:uniquedmchapter@gmail.com" className="flex items-center gap-3 font-semibold"><Mail className="text-brand-red" /> uniquedmchapter@gmail.com</a>
+            <a href={`tel:${phoneHref}`} className="flex items-center gap-3 font-semibold"><Phone className="text-brand-red" /> {phone}</a>
+            <a href={`mailto:${email}`} className="flex items-center gap-3 font-semibold"><Mail className="text-brand-red" /> {email}</a>
           </div>
         </SectionReveal>
         {sent ? (
           <div className="rounded-2xl border border-border/80 bg-background/80 p-8 text-center shadow-sm backdrop-blur-md">
             <CheckCircle2 className="mx-auto size-14 text-brand-red" />
             <h3 className="mt-5 text-3xl font-extrabold">Message ready to send.</h3>
-            <p className="mt-3 text-muted-foreground">If WhatsApp did not open automatically, use the button below.</p>
+            <p className="mt-3 text-muted-foreground">Your message was received. You can also contact the school through WhatsApp below.</p>
             <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
               <Button asChild variant="premium" size="xl"><a href={sent} target="_blank" rel="noreferrer"><MessageCircle /> Open WhatsApp</a></Button>
               <Button variant="premiumOutline" size="xl" onClick={() => { setForm(empty); setSent(null); }}>Send another message</Button>
@@ -63,7 +86,8 @@ export function ContactForm() {
               <Label htmlFor="c-message" className="mb-2 block">Message <span className="text-brand-red">*</span></Label>
               <Textarea id="c-message" rows={5} required value={form.message} onChange={set("message")} placeholder="How can we help you?" />
             </div>
-            <Button type="submit" variant="premium" size="xl" className="sm:col-span-2 sm:w-auto sm:justify-self-start">Send on WhatsApp <ArrowRight /></Button>
+            {error && <p role="alert" className="sm:col-span-2 text-sm font-semibold text-red-700">{error}</p>}
+            <Button type="submit" disabled={sending} variant="premium" size="xl" className="sm:col-span-2 sm:w-auto sm:justify-self-start">{sending ? "Sending..." : "Send message"} <ArrowRight /></Button>
           </form>
         )}
       </div>

@@ -17,6 +17,7 @@ import { AuroraBackground } from "@/components/aurora-background";
 import { SectionReveal } from "@/components/section-reveal";
 import { Button } from "@/components/ui/button";
 import logo from "@/assets/logo-256.webp";
+import { useCmsSettings } from "@/lib/use-cms-settings";
 
 type SubLink = { label: string; href: string };
 type NavItem = { label: string; href: string; children?: readonly SubLink[] };
@@ -71,6 +72,11 @@ const nav: readonly NavItem[] = [
 
 export function SiteChrome({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const siteSettings = useCmsSettings();
+  const header = siteSettings.header ?? {};
+  const footer = siteSettings.footer ?? {};
+  const navigation = header.navigation ?? nav;
+  const logoUrl = header.logo || logo;
   const [open, setOpen] = useState(false);
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
@@ -182,7 +188,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
             className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-2xl border border-white/15 bg-white p-1 shadow-sm transition-transform hover:scale-[1.03] focus-visible:outline-offset-4"
           >
             <img
-              src={logo}
+              src={logoUrl}
               alt="Unique EdTech School System crest"
               width={58}
               height={58}
@@ -193,7 +199,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
           </AppLink>
 
           <nav aria-label="Primary navigation" className="site-nav hidden min-w-0 items-center justify-center gap-2 xl:flex 2xl:gap-3">
-            {nav.map((item) => {
+            {navigation.map((item) => {
               const menuId = `nav-menu-${item.label.toLowerCase()}`;
               if (!item.children) {
                 return (
@@ -265,8 +271,8 @@ export function SiteChrome({ children }: { children: ReactNode }) {
 
           <div className="flex shrink-0 items-center justify-end gap-2">
             <Button asChild variant="premium" className="h-10">
-              <AppLink href="/admissions/apply">
-                Apply <ArrowRight />
+              <AppLink href={header.applyHref || "/admissions/apply"}>
+                {header.applyLabel || "Apply"} <ArrowRight />
               </AppLink>
             </Button>
             <Button
@@ -299,7 +305,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
         >
           <div className="flex items-center justify-between">
             <img
-              src={logo}
+              src={logoUrl}
               alt="Unique EdTech School System crest"
               width={64}
               height={64}
@@ -318,7 +324,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
           </div>
           <nav aria-label="Mobile navigation" className="mx-auto mt-8 max-w-xl">
             <ul className="divide-y divide-white/10">
-              {nav.map((item) => {
+              {navigation.map((item) => {
                 const isOpen = openMenu === item.label;
                 const menuId = `mobile-nav-menu-${item.label.toLowerCase()}`;
                 return (
@@ -368,8 +374,8 @@ export function SiteChrome({ children }: { children: ReactNode }) {
           </nav>
           <div className="mx-auto mt-6 flex max-w-xl flex-wrap gap-3">
             <Button asChild variant="hero" size="xl">
-              <AppLink href="/admissions/apply" onClick={() => setOpen(false)}>
-                Apply now
+              <AppLink href={header.applyHref || "/admissions/apply"} onClick={() => setOpen(false)}>
+                {footer.applyLabel || "Apply now"}
               </AppLink>
             </Button>
           </div>
@@ -383,38 +389,30 @@ export function SiteChrome({ children }: { children: ReactNode }) {
           <SectionReveal>
             <div className="footer-cta grid gap-8 px-7 py-10 md:grid-cols-[1fr_auto] md:items-end md:px-10">
               <div>
-                <p className="mb-3 text-xs font-bold uppercase tracking-[.2em] text-brand-gold">Admissions · 2026</p>
-                <h2 className="max-w-3xl text-4xl font-extrabold md:text-6xl">Let's build a brighter future together.</h2>
-                <p className="mt-5 max-w-2xl text-sm leading-6 text-primary-foreground/65">Begin a learning journey shaped by academic purpose, technology, creativity and confidence.</p>
+                <p className="mb-3 text-xs font-bold uppercase tracking-[.2em] text-brand-gold">{footer.eyebrow || "Admissions · 2026"}</p>
+                <h2 className="max-w-3xl text-4xl font-extrabold md:text-6xl">{footer.heading || "Let's build a brighter future together."}</h2>
+                <p className="mt-5 max-w-2xl text-sm leading-6 text-primary-foreground/65">{footer.description || "Begin a learning journey shaped by academic purpose, technology, creativity and confidence."}</p>
               </div>
               <div className="flex flex-wrap gap-3">
-                <Button asChild variant="hero" size="xl"><AppLink href="/admissions/apply">Apply now <ArrowRight /></AppLink></Button>
-                <Button asChild variant="heroOutline" size="xl"><AppLink href="/contact">Contact us <ArrowRight /></AppLink></Button>
+                <Button asChild variant="hero" size="xl"><AppLink href={footer.applyHref || "/admissions/apply"}>{footer.applyLabel || "Apply now"} <ArrowRight /></AppLink></Button>
+                <Button asChild variant="heroOutline" size="xl"><AppLink href={footer.contactHref || "/contact"}>{footer.contactLabel || "Contact us"} <ArrowRight /></AppLink></Button>
               </div>
             </div>
           </SectionReveal>
           <div className="grid gap-12 py-16 sm:grid-cols-2 lg:grid-cols-[1.35fr_repeat(3,1fr)]">
             <SectionReveal direction="scale">
               <div>
-                <div className="footer-logo-shell"><img src={logo} alt="Unique EdTech crest" width={82} height={82} className="h-20 w-20 object-contain" /></div>
-                <h3 className="mt-6 font-display text-xl font-bold">Unique EdTech</h3>
-                <p className="mt-2 max-w-xs text-sm leading-6 text-primary-foreground/55">School System · DM Chapter G, Magnolia<br />Learning with purpose. Creating with confidence.</p>
+                <div className="footer-logo-shell"><img src={logoUrl} alt="Unique EdTech crest" width={82} height={82} className="h-20 w-20 object-contain" /></div>
+                <h3 className="mt-6 font-display text-xl font-bold">{footer.schoolName || "Unique EdTech"}</h3>
+                <p className="mt-2 max-w-xs whitespace-pre-line text-sm leading-6 text-primary-foreground/55">{footer.schoolDescription || "School System · DM Chapter G, Magnolia\nLearning with purpose. Creating with confidence."}</p>
               </div>
             </SectionReveal>
-            {[
-              ["Academics", [["Play Group", "/academics/play-group"], ["Nursery", "/academics/nursery"], ["Prep", "/academics/prep"], ["Grades 1–5", "/academics"], ["Grades 6–9", "/academics"]]],
-              ["Programs", [["Information Technology", "/programs/information-technology"], ["Coding", "/programs/coding"], ["Robotics", "/programs/robotics"], ["STEM", "/programs/stem"], ["Artificial Intelligence", "/programs/artificial-intelligence"]]],
-              ["Explore", [["About", "/about"], ["Campus", "/campus-life"], ["Activities", "/activities"], ["Gallery", "/gallery"], ["News & Events", "/news"], ["Contact", "/contact"]]],
-            ].map(([heading, items], index) => (
-              <SectionReveal key={heading as string} delay={(index + 1) * 90}>
+            {(footer.linkGroups ?? []).map((group, index) => (
+              <SectionReveal key={group.heading} delay={(index + 1) * 90}>
                 <div>
-                  <h3 className="mb-6 text-xs font-bold uppercase tracking-[.18em] text-brand-gold">{heading as string}</h3>
+                  <h3 className="mb-6 text-xs font-bold uppercase tracking-[.18em] text-brand-gold">{group.heading}</h3>
                   <ul className="space-y-3 text-sm text-primary-foreground/55">
-                    {(items as string[][]).map((item) => {
-                      const label = item[0] ?? "";
-                      const href = item[1] ?? "/";
-                      return <li key={`${label}-${href}`}><AppLink href={href} className="footer-link">{label}<ArrowRight className="size-3" /></AppLink></li>;
-                    })}
+                    {group.links.map((item) => <li key={`${item.label}-${item.href}`}><AppLink href={item.href} className="footer-link">{item.label}<ArrowRight className="size-3" /></AppLink></li>)}
                   </ul>
                 </div>
               </SectionReveal>
@@ -422,22 +420,22 @@ export function SiteChrome({ children }: { children: ReactNode }) {
           </div>
           <SectionReveal>
             <div className="footer-contact-grid">
-              <div><span className="footer-contact-icon"><MapPin /></span><div><p className="footer-contact-label">Visit</p><p>DM Chapter G, Magnolia</p></div></div>
-              <a href="tel:+923004140855"><span className="footer-contact-icon"><Phone /></span><div><p className="footer-contact-label">Call</p><p>0300 4140855</p></div></a>
-              <a href="mailto:uniquedmchapter@gmail.com"><span className="footer-contact-icon"><Mail /></span><div><p className="footer-contact-label">Email</p><p className="break-all">uniquedmchapter@gmail.com</p></div></a>
+              <div><span className="footer-contact-icon"><MapPin /></span><div><p className="footer-contact-label">Visit</p><p>{footer.address || "DM Chapter G, Magnolia"}</p></div></div>
+              <a href={`tel:${footer.phoneHref || "+923004140855"}`}><span className="footer-contact-icon"><Phone /></span><div><p className="footer-contact-label">Call</p><p>{footer.phone || "0300 4140855"}</p></div></a>
+              <a href={`mailto:${footer.email || "uniquedmchapter@gmail.com"}`}><span className="footer-contact-icon"><Mail /></span><div><p className="footer-contact-label">Email</p><p className="break-all">{footer.email || "uniquedmchapter@gmail.com"}</p></div></a>
             </div>
           </SectionReveal>
           <div className="flex flex-col justify-between gap-4 border-t border-primary-foreground/10 pt-8 text-xs text-primary-foreground/55 md:flex-row md:items-center">
-            <p>© 2026 Unique EdTech — DM Chapter G, Magnolia</p>
-            <a href="https://www.uniqueschool.edu.pk" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 transition-colors hover:text-brand-gold">
+            <p>{footer.copyright || "© 2026 Unique EdTech — DM Chapter G, Magnolia"}</p>
+            <a href={footer.headOfficeHref || "https://www.uniqueschool.edu.pk"} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 transition-colors hover:text-brand-gold">
               <Globe className="size-3.5 text-brand-gold" />
-              <span>Head Office: www.uniqueschool.edu.pk</span>
+              <span>{footer.headOfficeLabel || "Head Office: www.uniqueschool.edu.pk"}</span>
             </a>
           </div>
         </div>
       </footer>
-      <a href="https://wa.me/923004140855" target="_blank" rel="noreferrer" aria-label="Chat with Unique EdTech on WhatsApp" className="group fixed bottom-5 right-5 z-40 flex min-h-12 items-center gap-2 rounded-full bg-primary px-4 text-primary-foreground shadow-xl transition-transform hover:-translate-y-1">
-        <MessageCircle className="size-5" /><span className="hidden text-sm font-semibold sm:inline">Chat with us</span>
+      <a href={`https://wa.me/${footer.whatsappNumber || "923004140855"}`} target="_blank" rel="noreferrer" aria-label="Chat with Unique EdTech on WhatsApp" className="group fixed bottom-5 right-5 z-40 flex min-h-12 items-center gap-2 rounded-full bg-primary px-4 text-primary-foreground shadow-xl transition-transform hover:-translate-y-1">
+        <MessageCircle className="size-5" /><span className="hidden text-sm font-semibold sm:inline">{footer.whatsappLabel || "Chat with us"}</span>
       </a>
       {scrolled && (
         <Button size="icon" variant="premiumOutline" aria-label="Back to top" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="fixed bottom-20 right-5 z-40 min-h-11 min-w-11 rounded-full">

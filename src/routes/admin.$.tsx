@@ -1,9 +1,13 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState, type FormEvent, type ReactNode, type ChangeEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent, type ReactNode, type ChangeEvent } from "react";
 import {
+  ArrowDown,
+  ArrowUp,
   Image as ImageIcon,
+  Inbox,
   LayoutDashboard,
   LogOut,
+  Megaphone,
   Menu,
   Save,
   Send,
@@ -11,10 +15,22 @@ import {
   Upload,
 } from "lucide-react";
 import logo from "@/assets/logo-256.webp";
+import { AdminJsonEditor, type JsonValue, type MediaOption } from "@/components/admin-json-editor";
 
 type AdminUser = { id: string; email: string; name: string; role: string };
-type CmsSection = { id: string; key: string; label: string; type: string; draft: Record<string, unknown>; published: Record<string, unknown> };
+type CmsSection = { id: string; key: string; label: string; type: string; draft: JsonValue; published: JsonValue };
 type CmsPage = { id: string; slug: string; title: string; status: string; updated_at: string; sections: CmsSection[] };
+type Enquiry = { id: string; form_type: "contact" | "admission"; payload: Record<string, string>; status: "new" | "reviewed" | "closed"; created_at: string; updated_at: string };
+type Announcement = { id: string; title: string; body: string; status: "draft" | "published"; starts_at: string | null; ends_at: string | null; created_at: string; updated_at: string };
+
+async function responseMessage(response: Response, fallback: string) {
+  try {
+    const body = await response.json() as { error?: unknown };
+    return typeof body.error === "string" ? body.error : fallback;
+  } catch {
+    return fallback;
+  }
+}
 
 export const Route = createFileRoute("/admin/$")({
   component: AdminApp,
@@ -25,7 +41,7 @@ function AdminApp() {
   const path = Route.useParams()._splat ?? "";
   const [user, setUser] = useState<AdminUser | null>(null);
   const [checking, setChecking] = useState(true);
-  const [view, setView] = useState(path.includes("homepage") ? "homepage" : path.includes("pages") ? "pages" : path.includes("media") ? "media" : path.includes("settings") ? "settings" : "dashboard");
+  const [view, setView] = useState(path.includes("homepage") ? "homepage" : path.includes("pages") ? "pages" : path.includes("media") ? "media" : path.includes("settings") ? "settings" : path.includes("announcements") ? "announcements" : path.includes("enquiries") ? "enquiries" : "dashboard");
 
   useEffect(() => {
     fetch("/api/cms/auth/me", { cache: "no-store" })
@@ -58,20 +74,36 @@ function AdminApp() {
           <NavButton active={view === "homepage"} icon={<ImageIcon />} label="Homepage Sections" onClick={() => setView("homepage")} />
           <NavButton active={view === "pages"} icon={<Menu />} label="Manage Pages" onClick={() => setView("pages")} />
           <NavButton active={view === "media"} icon={<ImageIcon />} label="Media Library" onClick={() => setView("media")} />
+          <NavButton active={view === "announcements"} icon={<Megaphone />} label="Announcements" onClick={() => setView("announcements")} />
+          <NavButton active={view === "enquiries"} icon={<Inbox />} label="Forms & Enquiries" onClick={() => setView("enquiries")} />
           <NavButton active={view === "settings"} icon={<Settings />} label="Website Settings" onClick={() => setView("settings")} />
         </nav>
         <button onClick={logout} className="m-3 flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-semibold text-red-700 hover:bg-red-50"><LogOut className="size-5" /> Logout</button>
       </aside>
       <main className="md:ml-64">
         <header className="flex h-20 items-center justify-between border-b border-slate-200 bg-white px-5 md:px-8">
-          <div><p className="text-xs font-bold uppercase tracking-wider text-slate-400">Content management</p><h1 className="text-xl font-bold">{view === "dashboard" ? "Dashboard" : view === "homepage" ? "Homepage Sections" : view === "pages" ? "Manage Pages" : view === "media" ? "Media Library" : "Website Settings"}</h1></div>
-          <div className="text-right"><p className="text-sm font-semibold">{user.name}</p><p className="text-xs text-slate-500">{user.email}</p></div>
+          <div><p className="text-xs font-bold uppercase tracking-wider text-slate-400">Content management</p><h1 className="text-xl font-bold">{view === "dashboard" ? "Dashboard" : view === "homepage" ? "Homepage Sections" : view === "pages" ? "Manage Pages" : view === "media" ? "Media Library" : view === "announcements" ? "Announcements" : view === "enquiries" ? "Forms & Enquiries" : "Website Settings"}</h1></div>
+          <div className="flex items-center gap-2">
+            <select aria-label="Admin section" value={view} onChange={(event) => setView(event.target.value)} className="h-10 max-w-36 rounded-lg border border-slate-300 bg-white px-2 text-xs font-semibold md:hidden">
+              <option value="dashboard">Dashboard</option>
+              <option value="homepage">Homepage</option>
+              <option value="pages">Manage pages</option>
+              <option value="media">Media library</option>
+              <option value="announcements">Announcements</option>
+              <option value="enquiries">Enquiries</option>
+              <option value="settings">Settings</option>
+            </select>
+            <div className="hidden text-right md:block"><p className="text-sm font-semibold">{user.name}</p><p className="text-xs text-slate-500">{user.email}</p></div>
+            <button type="button" onClick={logout} className="rounded-lg px-2 py-2 text-xs font-bold text-red-700 md:hidden">Logout</button>
+          </div>
         </header>
         <div className="p-4 md:p-8">
           {view === "dashboard" && <Dashboard />}
           {view === "homepage" && <HomepageEditor />}
           {view === "pages" && <PagesEditor />}
           {view === "media" && <MediaLibrary />}
+          {view === "announcements" && <AnnouncementsPanel />}
+          {view === "enquiries" && <EnquiriesPanel />}
           {view === "settings" && <SettingsPanel />}
         </div>
       </main>
@@ -146,54 +178,104 @@ function Field({ label, type = "text", value, onChange }: { label: string; type?
 }
 
 function HomepageEditor() {
-  const [active, setActive] = useState<"ticker" | "courses">("ticker");
-  const [section, setSection] = useState<CmsSection | null>(null);
-  const [draft, setDraft] = useState("{}");
+  const [sections, setSections] = useState<CmsSection[]>([]);
+  const [selectedKey, setSelectedKey] = useState("hero");
+  const [draft, setDraft] = useState<JsonValue>({});
+  const [media, setMedia] = useState<MediaOption[]>([]);
   const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  const section = sections.find((item) => item.key === selectedKey) ?? null;
+
+  const load = async () => {
+    const [pagesResponse, mediaResponse] = await Promise.all([
+      fetch("/api/cms/pages"),
+      fetch("/api/cms/media"),
+    ]);
+    if (!pagesResponse.ok) throw new Error(await responseMessage(pagesResponse, "Could not load website pages."));
+    const pages = await pagesResponse.json() as CmsPage[];
+    const home = pages.find((page) => page.slug === "home");
+    setSections(home?.sections ?? []);
+    setSelectedKey((current) => home?.sections.some((item) => item.key === current) ? current : home?.sections[0]?.key ?? "");
+    if (mediaResponse.ok) setMedia(await mediaResponse.json() as MediaOption[]);
+  };
 
   useEffect(() => {
-    fetch("/api/cms/pages").then((r) => r.ok ? r.json() : []).then((pages: CmsPage[]) => {
-      const home = pages.find((page) => page.slug === "home");
-      const key = active === "ticker" ? "announcement_ticker" : "it_courses";
-      const item = home?.sections.find((candidate) => candidate.key === key);
-      if (item) {
-        setSection(item);
-        const defaults = active === "ticker"
-          ? { enabled: true, label: "ANNOUNCEMENTS", speed: 36, announcements: ["Shaping Bright Futures Through Quality Education.", "Admissions Open – Join Unique School System.", "Empowering Students With Knowledge, Skills & Confidence.", "Excellence in Education, Innovation in Learning."] }
-          : { enabled: true, heading: "Upgrade Your Skills. Shape Your Future.", subtitle: "Explore professional IT courses with exclusive admission offers and take your first step towards a successful digital career.", autoplay: true, interval: 5000, courses: [{ enabled: true, title: "Web Development", description: "Build modern, responsive websites and practical digital products.", badge: "Limited Time Offer", ctaText: "Get Your Offer Now", ctaHref: "/contact" }, { enabled: true, title: "Graphic Design & UI/UX", description: "Create engaging visual identities and intuitive user experiences.", badge: "Limited Time Offer", ctaText: "Get Your Offer Now", ctaHref: "/contact" }, { enabled: true, title: "Digital Marketing", description: "Learn practical strategies for content, campaigns and online growth.", badge: "Limited Time Offer", ctaText: "Get Your Offer Now", ctaHref: "/contact" }, { enabled: true, title: "Python & Artificial Intelligence", description: "Explore programming, automation and foundations of intelligent systems.", badge: "Limited Time Offer", ctaText: "Get Your Offer Now", ctaHref: "/programs/artificial-intelligence" }] };
-        const value = item.draft && Object.keys(item.draft).length ? item.draft : item.published && Object.keys(item.published).length ? item.published : defaults;
-        setDraft(JSON.stringify(value, null, 2));
-      }
-    }).catch(() => setMessage("Could not load homepage sections."));
-  }, [active]);
+    load().catch((error: unknown) => setMessage(error instanceof Error ? error.message : "Could not load homepage content."));
+  }, []);
+
+  useEffect(() => {
+    if (!section) return;
+    const initial = section.draft && typeof section.draft === "object" && !Array.isArray(section.draft) && Object.keys(section.draft).length
+      ? section.draft
+      : section.published;
+    setDraft(initial);
+  }, [section]);
+
+  const seed = async () => {
+    setBusy(true);
+    setMessage("");
+    try {
+      const response = await fetch("/api/cms/pages/seed", { method: "POST" });
+      if (!response.ok) throw new Error(await responseMessage(response, "Could not initialize website content."));
+      await load();
+      setMessage("Existing website content is ready to edit.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Could not initialize website content.");
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const save = async (publish: boolean) => {
     if (!section) return;
-    let parsed: unknown;
-    try { parsed = JSON.parse(draft); } catch { setMessage("Content JSON is invalid."); return; }
-    const response = await fetch(`/api/cms/sections/${section.id}`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ draft: parsed, publish }),
-    });
-    setMessage(response.ok ? (publish ? "Homepage section published." : "Homepage section draft saved.") : "Save failed.");
+    setBusy(true);
+    setMessage("");
+    try {
+      const response = await fetch(`/api/cms/sections/${section.id}`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ draft, publish }),
+      });
+      if (!response.ok) throw new Error(await responseMessage(response, "Could not save homepage content."));
+      await load();
+      setMessage(publish ? "Homepage changes published." : "Draft saved. It is not public until published.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Could not save homepage content.");
+    } finally {
+      setBusy(false);
+    }
   };
 
+  if (!sections.length) return (
+    <section className="rounded-xl border border-slate-200 bg-white p-8 text-center shadow-sm">
+      <h2 className="text-lg font-bold text-slate-900">Load the existing website content</h2>
+      <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-slate-600">This creates editable records from the current site without replacing content that is already saved.</p>
+      <button disabled={busy} onClick={seed} className="mt-5 rounded-lg bg-[#21156a] px-5 py-3 text-sm font-bold text-white disabled:opacity-60">{busy ? "Loading..." : "Load existing content"}</button>
+      {message && <p role="status" className="mt-4 text-sm font-semibold text-red-700">{message}</p>}
+    </section>
+  );
+
   return (
-    <div className="grid gap-5 lg:grid-cols-[220px_minmax(0,1fr)]">
+    <div className="grid gap-5 lg:grid-cols-[240px_minmax(0,1fr)]">
       <aside className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
-        <button onClick={() => setActive("ticker")} className={`w-full rounded-lg px-3 py-3 text-left text-sm ${active === "ticker" ? "bg-violet-50 font-bold text-violet-800" : "hover:bg-slate-50"}`}>Announcement Ticker</button>
-        <button onClick={() => setActive("courses")} className={`mt-1 w-full rounded-lg px-3 py-3 text-left text-sm ${active === "courses" ? "bg-violet-50 font-bold text-violet-800" : "hover:bg-slate-50"}`}>IT Courses Carousel</button>
-      </aside>
-      <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-        <h2 className="font-bold">{active === "ticker" ? "Announcement ticker" : "IT courses promotional carousel"}</h2>
-        <p className="mt-2 text-sm text-slate-500">Edit the structured content below. Images can be uploaded through Media Library and pasted as image URLs in the course objects.</p>
-        <textarea value={draft} onChange={(event) => setDraft(event.target.value)} rows={24} className="mt-4 w-full rounded-lg border border-slate-300 p-3 font-mono text-sm outline-none focus:border-violet-700" />
-        <div className="mt-4 flex flex-wrap gap-3">
-          <button onClick={() => save(false)} className="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-4 py-2 text-sm font-bold"><Save className="size-4" /> Save draft</button>
-          <button onClick={() => save(true)} className="inline-flex items-center gap-2 rounded-lg bg-[#21156a] px-4 py-2 text-sm font-bold text-white"><Send className="size-4" /> Publish</button>
+        <div className="flex items-center justify-between gap-2 px-2 py-2"><h2 className="font-bold">Homepage sections</h2><div className="flex gap-2"><button type="button" disabled={busy} onClick={seed} className="text-xs font-bold text-violet-700 disabled:opacity-50">Sync content</button><a href="/" target="_blank" rel="noreferrer" className="text-xs font-bold text-violet-700">Preview</a></div></div>
+        <div className="max-h-[70vh] space-y-1 overflow-y-auto">
+          {sections.map((item) => <button key={item.id} onClick={() => setSelectedKey(item.key)} className={`w-full rounded-lg px-3 py-2.5 text-left text-sm ${selectedKey === item.key ? "bg-violet-50 font-bold text-violet-800" : "text-slate-600 hover:bg-slate-50"}`}>{item.label}</button>)}
         </div>
-        {message && <p className="mt-3 text-sm font-semibold text-violet-700">{message}</p>}
+      </aside>
+      <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+        {section && <>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div><p className="text-xs font-bold uppercase tracking-wide text-slate-400">Home</p><h2 className="mt-1 text-lg font-bold text-slate-900">{section.label}</h2></div>
+            <a href="/" target="_blank" rel="noreferrer" className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50">Open live homepage</a>
+          </div>
+          <div className="mt-5 space-y-4"><AdminJsonEditor label={section.label} value={draft} onChange={setDraft} media={media} withVisibility /></div>
+          <div className="mt-5 flex flex-wrap gap-3 border-t border-slate-100 pt-4">
+            <button disabled={busy} onClick={() => save(false)} className="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-bold disabled:opacity-60"><Save className="size-4" /> Save draft</button>
+            <button disabled={busy} onClick={() => save(true)} className="inline-flex items-center gap-2 rounded-lg bg-[#21156a] px-4 py-2.5 text-sm font-bold text-white disabled:opacity-60"><Send className="size-4" /> Publish</button>
+          </div>
+        </>}
+        {message && <p role="status" className={`mt-4 text-sm font-semibold ${message.includes("Could not") ? "text-red-700" : "text-emerald-700"}`}>{message}</p>}
       </section>
     </div>
   );
@@ -201,19 +283,55 @@ function HomepageEditor() {
 
 function Dashboard() {
   const [data, setData] = useState<{ counts: Record<string, number>; activity: Array<{ action: string; created_at: string }> } | null>(null);
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  const load = async () => {
+    const response = await fetch("/api/cms/dashboard");
+    if (!response.ok) throw new Error(await responseMessage(response, "Could not load dashboard."));
+    setData(await response.json());
+  };
   useEffect(() => {
-    fetch("/api/cms/dashboard").then((r) => r.ok ? r.json() : null).then(setData).catch(() => undefined);
+    load().catch((error: unknown) => setMessage(error instanceof Error ? error.message : "Could not load dashboard."));
   }, []);
   const cards = data ? [
-    ["Website pages", data.counts.pages],
-    ["Editable sections", data.counts.sections],
-    ["Media assets", data.counts.media],
-    ["Announcements", data.counts.announcements],
+    ["Website pages", data.counts["pages"]],
+    ["Editable sections", data.counts["sections"]],
+    ["Media assets", data.counts["media"]],
+    ["Announcements", data.counts["announcements"]],
+    ["Cards & content items", data.counts["cards"]],
+    ["Courses", data.counts["courses"]],
+    ["Enquiries", data.counts["enquiries"]],
   ] : [];
+  const seed = async () => {
+    setBusy(true);
+    setMessage("");
+    try {
+      const response = await fetch("/api/cms/pages/seed", { method: "POST" });
+      if (!response.ok) throw new Error(await responseMessage(response, "Could not load existing content."));
+      const result = await response.json() as { pages?: number };
+      await load();
+      setMessage(`Current website content loaded (${result.pages ?? 0} pages).`);
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Could not load existing content.");
+    } finally {
+      setBusy(false);
+    }
+  };
+  const pagesLoaded = data?.counts["pages"] ?? 0;
+  const expectedPages = data?.counts["expectedPages"] ?? pagesLoaded;
+  const contentSectionsLoaded = data?.counts["standardContentSections"] ?? 0;
+  const expectedContentSections = data?.counts["expectedStandardContentSections"] ?? contentSectionsLoaded;
+  const needsContentSync = pagesLoaded < expectedPages || contentSectionsLoaded < expectedContentSections;
   return (
     <div className="space-y-6">
+      {message && <p role="status" className={`rounded-lg px-4 py-3 text-sm font-semibold ${message.startsWith("Could not") ? "bg-red-50 text-red-800" : "bg-emerald-50 text-emerald-800"}`}>{message}</p>}
+      {data && needsContentSync && <section className="rounded-xl border border-violet-200 bg-violet-50 p-6">
+        <h2 className="text-lg font-bold text-violet-950">Sync editable website content</h2>
+        <p className="mt-2 text-sm leading-6 text-violet-900">The CMS currently has {pagesLoaded} of {expectedPages} pages and {contentSectionsLoaded} of {expectedContentSections} editable standard content sections. Sync adds missing page/content fields while preserving saved content.</p>
+        <button disabled={busy} onClick={seed} className="mt-4 rounded-lg bg-[#21156a] px-4 py-2.5 text-sm font-bold text-white disabled:opacity-60">{busy ? "Loading..." : "Load existing website content"}</button>
+      </section>}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {cards.map(([label, value]) => <div key={String(label)} className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"><p className="text-sm font-medium text-slate-500">{label}</p><p className="mt-3 text-3xl font-bold text-[#21156a]">{value as number}</p></div>)}
+        {cards.map(([label, value]) => <div key={String(label)} className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"><p className="text-sm font-medium text-slate-500">{label}</p><p className="mt-3 text-3xl font-bold text-[#21156a]">{typeof value === "number" ? value : "—"}</p></div>)}
       </div>
       <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
         <h2 className="font-bold">Recent admin activity</h2>
@@ -228,111 +346,527 @@ function Dashboard() {
 
 function PagesEditor() {
   const [pages, setPages] = useState<CmsPage[]>([]);
-  const [selected, setSelected] = useState<CmsPage | null>(null);
-  const [section, setSection] = useState<CmsSection | null>(null);
-  const [draft, setDraft] = useState("{}");
+  const [selectedSlug, setSelectedSlug] = useState("");
+  const [selectedSectionKey, setSelectedSectionKey] = useState("");
+  const [draft, setDraft] = useState<JsonValue>({});
+  const [media, setMedia] = useState<MediaOption[]>([]);
   const [message, setMessage] = useState("");
+  const [search, setSearch] = useState("");
+  const [busy, setBusy] = useState(false);
+  const selected = pages.find((page) => page.slug === selectedSlug) ?? null;
+  const section = selected?.sections.find((item) => item.key === selectedSectionKey) ?? null;
 
-  const load = () => fetch("/api/cms/pages").then((r) => r.ok ? r.json() : []).then((value: CmsPage[]) => {
+  const load = async () => {
+    const [pagesResponse, mediaResponse] = await Promise.all([
+      fetch("/api/cms/pages"),
+      fetch("/api/cms/media"),
+    ]);
+    if (!pagesResponse.ok) throw new Error(await responseMessage(pagesResponse, "Could not load pages."));
+    const value = await pagesResponse.json() as CmsPage[];
     setPages(value);
-    if (value[0] && !selected) setSelected(value[0]);
-  }).catch(() => undefined);
-
-  useEffect(() => { load(); }, []);
-
-  const chooseSection = (item: CmsSection) => {
-    setSection(item);
-    setDraft(JSON.stringify(item.draft && Object.keys(item.draft).length ? item.draft : item.published, null, 2));
+    setSelectedSlug((current) => value.some((page) => page.slug === current) ? current : value[0]?.slug ?? "");
+    if (mediaResponse.ok) setMedia(await mediaResponse.json() as MediaOption[]);
   };
+
+  useEffect(() => {
+    load().catch((error: unknown) => setMessage(error instanceof Error ? error.message : "Could not load pages."));
+  }, []);
+
+  useEffect(() => {
+    if (!section) return;
+    const hasDraft = section.draft !== null && typeof section.draft === "object"
+      ? Object.keys(section.draft).length > 0
+      : section.draft !== null && section.draft !== "";
+    setDraft(hasDraft ? section.draft : section.published);
+  }, [section]);
 
   const save = async (publish: boolean) => {
     if (!section) return;
-    let parsed: unknown;
-    try { parsed = JSON.parse(draft); } catch { setMessage("Draft JSON is invalid."); return; }
-    const response = await fetch(`/api/cms/sections/${section.id}`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ draft: parsed, publish }),
-    });
-    setMessage(response.ok ? (publish ? "Published successfully." : "Draft saved.") : "Save failed.");
-    if (response.ok) load();
+    setBusy(true);
+    setMessage("");
+    try {
+      const response = await fetch(`/api/cms/sections/${section.id}`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ draft, publish }),
+      });
+      if (!response.ok) throw new Error(await responseMessage(response, "Could not save this section."));
+      await load();
+      setMessage(publish ? "Changes published." : "Draft saved. Publish it when ready.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Could not save this section.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const reorderSections = async (index: number, direction: -1 | 1) => {
+    if (!selected) return;
+    const sections = [...selected.sections];
+    const destination = index + direction;
+    if (destination < 0 || destination >= sections.length) return;
+    [sections[index], sections[destination]] = [sections[destination]!, sections[index]!];
+    setBusy(true);
+    setMessage("");
+    try {
+      const response = await fetch("/api/cms/sections/reorder", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ pageId: selected.id, sectionIds: sections.map((item) => item.id) }),
+      });
+      if (!response.ok) throw new Error(await responseMessage(response, "Could not reorder sections."));
+      await load();
+      setMessage("Section order updated.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Could not reorder sections.");
+    } finally {
+      setBusy(false);
+    }
   };
 
   const seed = async () => {
-    await fetch("/api/cms/pages/seed", { method: "POST" });
-    setMessage("Website pages and sections have been restored.");
-    load();
+    setBusy(true);
+    setMessage("");
+    try {
+      const response = await fetch("/api/cms/pages/seed", { method: "POST" });
+      if (!response.ok) throw new Error(await responseMessage(response, "Could not load website content."));
+      const result = await response.json() as { pages?: number };
+      await load();
+      setMessage(`Existing site content is ready. ${result.pages ?? pages.length} pages loaded.`);
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Could not load website content.");
+    } finally {
+      setBusy(false);
+    }
   };
 
+  const visiblePages = pages.filter((page) => `${page.title} ${page.slug}`.toLowerCase().includes(search.toLowerCase()));
+
   return (
-    <div className="grid gap-5 lg:grid-cols-[250px_220px_minmax(0,1fr)]">
+    <div className="space-y-4">
+      {message && <p role="status" className={`rounded-lg px-4 py-3 text-sm font-semibold ${message.startsWith("Could not") ? "bg-red-50 text-red-800" : "bg-emerald-50 text-emerald-800"}`}>{message}</p>}
+      <div className="grid gap-5 xl:grid-cols-[260px_220px_minmax(0,1fr)]">
       <aside className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
-        <div className="mb-3 flex items-center justify-between px-2"><h2 className="font-bold">Pages</h2><button onClick={seed} className="text-xs font-bold text-violet-700">Seed</button></div>
-        <div className="space-y-1">
-          {pages.map((page) => <button key={page.id} onClick={() => { setSelected(page); setSection(null); }} className={`w-full rounded-lg px-3 py-2 text-left text-sm ${selected?.id === page.id ? "bg-violet-50 font-bold text-violet-800" : "hover:bg-slate-50"}`}>{page.title}</button>)}
-          {!pages.length && <p className="p-2 text-sm text-slate-500">No pages found. Choose Seed.</p>}
+        <div className="mb-3 flex items-center justify-between gap-2 px-2"><h2 className="font-bold">Website pages ({pages.length})</h2><button disabled={busy} onClick={seed} className="text-xs font-bold text-violet-700 disabled:opacity-50">{busy ? "Loading..." : "Load site content"}</button></div>
+        <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search pages..." className="mb-3 h-10 w-full rounded-lg border border-slate-300 px-3 text-sm" />
+        <div className="max-h-[70vh] space-y-1 overflow-y-auto">
+          {visiblePages.map((page) => <button key={page.id} onClick={() => { setSelectedSlug(page.slug); setSelectedSectionKey(page.sections[0]?.key ?? ""); }} className={`w-full rounded-lg px-3 py-2 text-left ${selected?.slug === page.slug ? "bg-violet-50 text-violet-800" : "text-slate-700 hover:bg-slate-50"}`}><span className="block text-sm font-semibold">{page.title}</span><span className="mt-0.5 block truncate text-[11px] text-slate-400">/{page.slug}</span></button>)}
+          {!pages.length && <p className="p-3 text-sm text-slate-500">No pages loaded yet. Choose “Load site content”.</p>}
+          {pages.length > 0 && !visiblePages.length && <p className="p-3 text-sm text-slate-500">No matching pages.</p>}
         </div>
       </aside>
       <aside className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
         <h2 className="mb-3 px-2 font-bold">Sections</h2>
-        <div className="space-y-1">
-          {(selected?.sections ?? []).map((item) => <button key={item.id} onClick={() => chooseSection(item)} className={`w-full rounded-lg px-3 py-2 text-left text-sm ${section?.id === item.id ? "bg-slate-100 font-bold" : "hover:bg-slate-50"}`}>{item.label}</button>)}
+        <div className="max-h-[70vh] space-y-1 overflow-y-auto">
+          {(selected?.sections ?? []).map((item, index) => <div key={item.id} className={`flex items-center rounded-lg ${section?.id === item.id ? "bg-violet-50" : "hover:bg-slate-50"}`}>
+            <button onClick={() => setSelectedSectionKey(item.key)} className={`min-w-0 flex-1 px-3 py-2 text-left text-sm ${section?.id === item.id ? "font-bold text-violet-800" : "text-slate-700"}`}>{item.label}</button>
+            <div className="flex pr-1">
+              <button type="button" disabled={busy || index === 0} onClick={() => void reorderSections(index, -1)} aria-label={`Move ${item.label} up`} className="rounded p-1.5 text-slate-500 hover:bg-white disabled:opacity-30"><ArrowUp className="size-3.5" /></button>
+              <button type="button" disabled={busy || index === (selected?.sections.length ?? 0) - 1} onClick={() => void reorderSections(index, 1)} aria-label={`Move ${item.label} down`} className="rounded p-1.5 text-slate-500 hover:bg-white disabled:opacity-30"><ArrowDown className="size-3.5" /></button>
+            </div>
+          </div>)}
         </div>
       </aside>
-      <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
         {section ? <>
-          <div className="flex items-center justify-between"><div><p className="text-xs font-bold uppercase text-slate-400">{selected?.title}</p><h2 className="mt-1 text-lg font-bold">{section.label}</h2></div></div>
-          <p className="mt-4 text-xs text-slate-500">Structured content JSON. Use fields such as heading, description, image, ctaText, ctaHref, title, text and cards.</p>
-          <textarea value={draft} onChange={(event) => setDraft(event.target.value)} rows={20} className="mt-3 w-full rounded-lg border border-slate-300 p-3 font-mono text-sm outline-none focus:border-violet-700" />
-          <div className="mt-4 flex flex-wrap gap-3">
-            <button onClick={() => save(false)} className="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-4 py-2 text-sm font-bold"><Save className="size-4" /> Save draft</button>
-            <button onClick={() => save(true)} className="inline-flex items-center gap-2 rounded-lg bg-[#21156a] px-4 py-2 text-sm font-bold text-white"><Send className="size-4" /> Publish</button>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div><p className="text-xs font-bold uppercase tracking-wide text-slate-400">{selected?.title} · /{selected?.slug}</p><h2 className="mt-1 text-lg font-bold">{section.label}</h2></div>
+            <a href={selected?.slug === "home" ? "/" : `/${selected?.slug}`} target="_blank" rel="noreferrer" className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50">Preview page</a>
           </div>
-          {message && <p className="mt-3 text-sm font-semibold text-violet-700">{message}</p>}
+          <p className="mt-3 text-sm text-slate-500">Edit the visible fields below. Image URLs show a preview; items can be added, removed and reordered. Drafts stay private until published.</p>
+          <div className="mt-5 space-y-4"><AdminJsonEditor label={section.label} value={draft} onChange={setDraft} media={media} withVisibility /></div>
+          <div className="mt-5 flex flex-wrap gap-3 border-t border-slate-100 pt-4">
+            <button disabled={busy} onClick={() => save(false)} className="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-bold disabled:opacity-60"><Save className="size-4" /> Save draft</button>
+            <button disabled={busy} onClick={() => save(true)} className="inline-flex items-center gap-2 rounded-lg bg-[#21156a] px-4 py-2.5 text-sm font-bold text-white disabled:opacity-60"><Send className="size-4" /> Publish</button>
+          </div>
         </> : <div className="grid min-h-72 place-items-center text-sm text-slate-500">Select a page and section to edit.</div>}
       </section>
+      </div>
     </div>
   );
 }
 
-function MediaLibrary() {
-  const [media, setMedia] = useState<Array<{ id: string; url: string; width?: number; height?: number; bytes?: number; format?: string }>>([]);
+function AnnouncementsPanel() {
+  const [items, setItems] = useState<Announcement[]>([]);
+  const [title, setTitle] = useState("");
+  const [body, setBody] = useState("");
+  const [status, setStatus] = useState<"draft" | "published">("draft");
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
-  const load = () => fetch("/api/cms/media").then((r) => r.ok ? r.json() : []).then(setMedia).catch(() => undefined);
-  useEffect(() => { load(); }, []);
-  const upload = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
+
+  const load = useCallback(async () => {
+    const response = await fetch("/api/cms/announcements");
+    if (!response.ok) throw new Error(await responseMessage(response, "Could not load announcements."));
+    setItems(await response.json() as Announcement[]);
+  }, []);
+
+  useEffect(() => {
+    load().catch((error: unknown) => setMessage(error instanceof Error ? error.message : "Could not load announcements."));
+  }, [load]);
+
+  const reset = () => {
+    setEditingId(null);
+    setTitle("");
+    setBody("");
+    setStatus("draft");
+  };
+
+  const save = async (event: FormEvent) => {
+    event.preventDefault();
+    setBusy(true);
+    setMessage("");
+    try {
+      const response = await fetch(editingId ? `/api/cms/announcements/${editingId}` : "/api/cms/announcements", {
+        method: editingId ? "PATCH" : "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ title, body, status }),
+      });
+      if (!response.ok) throw new Error(await responseMessage(response, "Could not save the announcement."));
+      await load();
+      reset();
+      setMessage(editingId ? "Announcement updated." : "Announcement created.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Could not save the announcement.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const edit = (item: Announcement) => {
+    setEditingId(item.id);
+    setTitle(item.title);
+    setBody(item.body);
+    setStatus(item.status);
+  };
+
+  const remove = async (item: Announcement) => {
+    if (!window.confirm(`Delete "${item.title}"?`)) return;
+    setBusy(true);
+    setMessage("");
+    try {
+      const response = await fetch(`/api/cms/announcements/${item.id}`, { method: "DELETE" });
+      if (!response.ok) throw new Error(await responseMessage(response, "Could not delete the announcement."));
+      await load();
+      if (editingId === item.id) reset();
+      setMessage("Announcement deleted.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Could not delete the announcement.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <section className="grid gap-5 lg:grid-cols-[minmax(280px,360px)_minmax(0,1fr)]">
+      <form onSubmit={save} className="h-fit rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <h2 className="font-bold">{editingId ? "Edit announcement" : "New announcement"}</h2>
+        <label className="mt-4 block text-sm font-semibold text-slate-700">
+          Title
+          <input required maxLength={200} value={title} onChange={(event) => setTitle(event.target.value)} className="mt-1 h-11 w-full rounded-lg border border-slate-300 px-3 font-normal" />
+        </label>
+        <label className="mt-4 block text-sm font-semibold text-slate-700">
+          Message
+          <textarea maxLength={5000} rows={5} value={body} onChange={(event) => setBody(event.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-normal" />
+        </label>
+        <label className="mt-4 block text-sm font-semibold text-slate-700">
+          Status
+          <select value={status} onChange={(event) => setStatus(event.target.value as "draft" | "published")} className="mt-1 h-11 w-full rounded-lg border border-slate-300 px-3 font-normal">
+            <option value="draft">Draft</option>
+            <option value="published">Published</option>
+          </select>
+        </label>
+        <div className="mt-5 flex gap-2">
+          <button disabled={busy} className="flex-1 rounded-lg bg-[#21156a] px-4 py-2.5 text-sm font-bold text-white disabled:opacity-60">{busy ? "Saving..." : editingId ? "Update" : "Create"}</button>
+          {editingId && <button type="button" onClick={reset} className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-bold">Cancel</button>}
+        </div>
+      </form>
+      <div className="space-y-4">
+        {message && <p role="status" className={`rounded-lg px-4 py-3 text-sm font-semibold ${message.toLowerCase().includes("could not") ? "bg-red-50 text-red-800" : "bg-emerald-50 text-emerald-800"}`}>{message}</p>}
+        {items.map((item) => (
+          <article key={item.id} className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <div className="flex items-center gap-2">
+                  <h2 className="font-bold">{item.title}</h2>
+                  <span className={`rounded-full px-2 py-1 text-[10px] font-bold uppercase ${item.status === "published" ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>{item.status}</span>
+                </div>
+                {item.body && <p className="mt-2 whitespace-pre-wrap text-sm text-slate-600">{item.body}</p>}
+                <p className="mt-3 text-xs text-slate-400">Updated {new Date(item.updated_at).toLocaleString()}</p>
+              </div>
+              <div className="flex gap-2">
+                <button disabled={busy} onClick={() => edit(item)} className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-bold disabled:opacity-50">Edit</button>
+                <button disabled={busy} onClick={() => void remove(item)} className="rounded-lg border border-red-200 px-3 py-2 text-xs font-bold text-red-700 disabled:opacity-50">Delete</button>
+              </div>
+            </div>
+          </article>
+        ))}
+        {!items.length && <p className="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">No announcements have been created.</p>}
+      </div>
+    </section>
+  );
+}
+
+function EnquiriesPanel() {
+  const [items, setItems] = useState<Enquiry[]>([]);
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  const load = useCallback(async () => {
+    const response = await fetch("/api/cms/enquiries");
+    if (!response.ok) throw new Error(await responseMessage(response, "Could not load enquiries."));
+    setItems(await response.json() as Enquiry[]);
+  }, []);
+  useEffect(() => {
+    load().catch((error: unknown) => setMessage(error instanceof Error ? error.message : "Could not load enquiries."));
+  }, [load]);
+  const updateStatus = async (item: Enquiry, status: Enquiry["status"]) => {
+    setBusy(true);
+    setMessage("");
+    try {
+      const response = await fetch(`/api/cms/enquiries/${item.id}`, {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ status }),
+      });
+      if (!response.ok) throw new Error(await responseMessage(response, "Could not update enquiry status."));
+      await load();
+      setMessage("Enquiry status updated.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Could not update enquiry status.");
+    } finally {
+      setBusy(false);
+    }
+  };
+  const visible = items.filter((item) =>
+    (statusFilter === "all" || item.status === statusFilter) &&
+    `${item.form_type} ${Object.values(item.payload).join(" ")}`.toLowerCase().includes(search.toLowerCase()),
+  );
+  return (
+    <section className="space-y-5">
+      {message && <p role="status" className={`rounded-lg px-4 py-3 text-sm font-semibold ${message.startsWith("Could not") ? "bg-red-50 text-red-800" : "bg-emerald-50 text-emerald-800"}`}>{message}</p>}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-slate-600">Recent form submissions are visible only to signed-in administrators. Showing up to 200 most recent enquiries.</p>
+        <div className="flex w-full gap-2 sm:w-auto">
+          <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search submissions..." className="h-10 min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 text-sm sm:w-64" />
+          <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} aria-label="Filter by enquiry status" className="h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm">
+            <option value="all">All statuses</option>
+            <option value="new">New</option>
+            <option value="reviewed">Reviewed</option>
+            <option value="closed">Closed</option>
+          </select>
+        </div>
+      </div>
+      {!visible.length && <p className="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">{items.length ? "No enquiries match these filters." : "No enquiries have been submitted."}</p>}
+      <div className="grid gap-4 xl:grid-cols-2">
+        {visible.map((item) => <article key={item.id} className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wide text-violet-700">{item.form_type === "admission" ? "Admission application" : "Contact message"}</p>
+              <h2 className="mt-1 text-lg font-bold text-slate-900">{item.payload["parentName"] || item.payload["name"] || item.payload["studentName"] || "Website visitor"}</h2>
+              <p className="mt-1 text-xs text-slate-500">{new Date(item.created_at).toLocaleString()}</p>
+            </div>
+            <select value={item.status} disabled={busy} onChange={(event) => void updateStatus(item, event.target.value as Enquiry["status"])} aria-label="Enquiry status" className="h-9 rounded-lg border border-slate-300 bg-white px-2 text-sm font-semibold">
+              <option value="new">New</option>
+              <option value="reviewed">Reviewed</option>
+              <option value="closed">Closed</option>
+            </select>
+          </div>
+          <dl className="mt-4 grid gap-3 border-t border-slate-100 pt-4 sm:grid-cols-2">
+            {Object.entries(item.payload).filter(([, value]) => value).map(([key, value]) => <div key={key} className="min-w-0">
+              <dt className="text-[11px] font-bold uppercase tracking-wide text-slate-400">{key.replace(/([A-Z])/g, " $1")}</dt>
+              <dd className="mt-1 break-words whitespace-pre-wrap text-sm text-slate-700">{value}</dd>
+            </div>)}
+          </dl>
+        </article>)}
+      </div>
+    </section>
+  );
+}
+
+function MediaLibrary() {
+  const [media, setMedia] = useState<Array<{ id: string; url: string; alt_text: string; width?: number; height?: number; bytes?: number; format?: string; usage: string[] }>>([]);
+  const [altText, setAltText] = useState<Record<string, string>>({});
+  const [search, setSearch] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const load = useCallback(async () => {
+    const response = await fetch("/api/cms/media");
+    if (!response.ok) throw new Error(await responseMessage(response, "Could not load the media library."));
+    const items = await response.json() as typeof media;
+    setMedia(items);
+    setAltText(Object.fromEntries(items.map((item) => [item.id, item.alt_text ?? ""])));
+  }, []);
+  useEffect(() => {
+    load().catch((error: unknown) => setMessage(error instanceof Error ? error.message : "Could not load the media library."));
+  }, [load]);
+
+  const uploadFile = async (file: File | undefined) => {
     if (!file) return;
     if (!["image/jpeg", "image/png", "image/webp", "image/svg+xml"].includes(file.type)) {
       setMessage("Unsupported file type.");
       return;
     }
+    if (file.size > 10 * 1024 * 1024) {
+      setMessage("Images must be 10 MB or smaller.");
+      return;
+    }
     setBusy(true);
-    const dataUrl = await new Promise<string>((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(String(reader.result));
-      reader.onerror = () => reject(new Error("Could not read file"));
-      reader.readAsDataURL(file);
-    });
-    const response = await fetch("/api/cms/media/upload", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ dataUrl, altText: file.name }) });
-    setMessage(response.ok ? "Image uploaded." : (await response.json()).error || "Upload failed.");
-    if (response.ok) load();
-    setBusy(false);
+    setMessage("");
+    try {
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = () => reject(new Error("Could not read the selected image."));
+        reader.readAsDataURL(file);
+      });
+      const response = await fetch("/api/cms/media/upload", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ dataUrl, altText: file.name }) });
+      if (!response.ok) throw new Error(await responseMessage(response, "Image upload failed."));
+      await load();
+      setMessage("Image uploaded to persistent media storage.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Image upload failed.");
+    } finally {
+      setBusy(false);
+    }
   };
+
+  const saveAltText = async (item: (typeof media)[number]) => {
+    setBusy(true);
+    setMessage("");
+    try {
+      const response = await fetch(`/api/cms/media/${item.id}`, {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ altText: altText[item.id] ?? "" }),
+      });
+      if (!response.ok) throw new Error(await responseMessage(response, "Could not update image alt text."));
+      await load();
+      setMessage("Image details updated.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Could not update image details.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const deleteImage = async (item: (typeof media)[number]) => {
+    if (!window.confirm("Delete this image permanently? Used images cannot be deleted.")) return;
+    setBusy(true);
+    setMessage("");
+    try {
+      const response = await fetch(`/api/cms/media/${item.id}`, { method: "DELETE" });
+      if (!response.ok) throw new Error(await responseMessage(response, "Could not delete the image."));
+      await load();
+      setMessage("Unused image deleted.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Could not delete the image.");
+    } finally {
+      setBusy(false);
+    }
+  };
+  const visibleMedia = media.filter((item) => `${item.alt_text} ${item.url} ${item.usage.join(" ")}`.toLowerCase().includes(search.toLowerCase()));
+
   return (
     <section className="space-y-5">
-      <label className="flex min-h-32 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-white text-slate-500">
-        <Upload className="size-7" /><span className="mt-2 text-sm font-bold">{busy ? "Uploading..." : "Upload JPG, PNG, WebP or SVG"}</span><input type="file" accept="image/jpeg,image/png,image/webp,image/svg+xml" className="hidden" onChange={upload} />
+      <label
+        onDragOver={(event) => event.preventDefault()}
+        onDrop={(event) => { event.preventDefault(); void uploadFile(event.dataTransfer.files[0]); }}
+        className="flex min-h-36 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-white text-slate-500 transition-colors hover:border-violet-400 hover:bg-violet-50/40"
+      >
+        <Upload className="size-7" /><span className="mt-2 text-sm font-bold">{busy ? "Working..." : "Drop an image here or click to upload"}</span><span className="mt-1 text-xs">JPG, PNG, WebP or SVG · 10 MB max · Cloudinary required</span><input type="file" accept="image/jpeg,image/png,image/webp,image/svg+xml" className="hidden" disabled={busy} onChange={(event) => { void uploadFile(event.target.files?.[0]); event.currentTarget.value = ""; }} />
       </label>
-      {message && <p className="text-sm font-semibold text-violet-700">{message}</p>}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {media.map((item) => <article key={item.id} className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"><img src={item.url} alt="" className="aspect-[4/3] w-full object-cover" /><div className="p-3 text-xs text-slate-500">{item.width} x {item.height} · {item.format?.toUpperCase()} · {item.bytes ? Math.round(item.bytes / 1024) + " KB" : ""}</div></article>)}
+      {message && <p role="status" className={`text-sm font-semibold ${message.includes("failed") || message.includes("Could not") || message.includes("cannot") || message.includes("still used") ? "text-red-700" : "text-violet-700"}`}>{message}</p>}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="font-bold text-slate-900">Image library ({media.length})</h2>
+        <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search images and usage..." className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm sm:max-w-sm" />
+      </div>
+      {visibleMedia.length === 0 && <p className="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">{media.length ? "No images match your search." : "No uploaded images yet. Current website images are included in editable page fields."}</p>}
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        {visibleMedia.map((item) => <article key={item.id} className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+          <img src={item.url} alt={item.alt_text} className="aspect-[4/3] w-full object-cover" />
+          <div className="space-y-3 p-4">
+            <p className="text-xs text-slate-500">{item.width ?? "?"} × {item.height ?? "?"} · {item.format?.toUpperCase() || "IMAGE"} · {item.bytes ? `${Math.round(item.bytes / 1024)} KB` : "Size unknown"}</p>
+            <label className="block text-xs font-semibold text-slate-600">Alt text<input value={altText[item.id] ?? ""} onChange={(event) => setAltText((current) => ({ ...current, [item.id]: event.target.value }))} className="mt-1 h-9 w-full rounded-lg border border-slate-300 px-2 text-sm font-normal" /></label>
+            <p className="break-all text-[11px] text-slate-500">{item.url}</p>
+            <div className="rounded-lg bg-slate-50 p-2 text-xs text-slate-600">
+              <span className="font-bold">{item.usage.length ? `Used in ${item.usage.length} place(s)` : "Unused"}</span>
+              {item.usage.slice(0, 3).map((usage) => <span key={usage} className="mt-1 block break-words">{usage}</span>)}
+            </div>
+            <div className="flex gap-2">
+              <button disabled={busy} onClick={() => saveAltText(item)} className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-xs font-bold disabled:opacity-50">Save alt text</button>
+              <button disabled={busy || item.usage.length > 0} onClick={() => deleteImage(item)} className="rounded-lg border border-red-200 px-3 py-2 text-xs font-bold text-red-700 disabled:opacity-40">Delete</button>
+            </div>
+          </div>
+        </article>)}
       </div>
     </section>
   );
 }
 
 function SettingsPanel() {
-  return <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm"><h2 className="font-bold">Website settings</h2><p className="mt-2 text-sm text-slate-500">School contact and SEO settings can be added here after the first CMS seed. Public fallbacks remain active until values are published.</p></div>;
+  const [draft, setDraft] = useState<JsonValue>({});
+  const [media, setMedia] = useState<MediaOption[]>([]);
+  const [ready, setReady] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+
+  const load = async () => {
+    const [response, mediaResponse] = await Promise.all([
+      fetch("/api/cms/settings"),
+      fetch("/api/cms/media"),
+    ]);
+    if (!response.ok) throw new Error(await responseMessage(response, "Could not load website settings."));
+    const rows = await response.json() as Array<{ key: string; value: { draft?: JsonValue; published?: JsonValue } | JsonValue }>;
+    if (mediaResponse.ok) setMedia(await mediaResponse.json() as MediaOption[]);
+    const setting = rows.find((row) => row.key === "global_site");
+    if (!setting) {
+      setReady(false);
+      return;
+    }
+    const stored = setting.value;
+    if (stored && typeof stored === "object" && !Array.isArray(stored) && ("draft" in stored || "published" in stored)) {
+      setDraft(stored.draft ?? stored.published ?? {});
+    } else {
+      setDraft(stored);
+    }
+    setReady(true);
+  };
+
+  useEffect(() => {
+    load().catch((error: unknown) => setMessage(error instanceof Error ? error.message : "Could not load website settings."));
+  }, []);
+
+  const save = async (publish: boolean) => {
+    setBusy(true);
+    setMessage("");
+    try {
+      const response = await fetch("/api/cms/settings", {
+        method: "PUT",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ key: "global_site", value: draft, publish }),
+      });
+      if (!response.ok) throw new Error(await responseMessage(response, "Could not save website settings."));
+      await load();
+      setMessage(publish ? "Website settings published." : "Draft saved. Publish to make it live.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Could not save website settings.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (!ready) return <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm"><h2 className="font-bold">Website settings</h2><p className="mt-2 text-sm text-slate-600">Load the existing website content from Page Management first. Header, footer and contact settings will then appear here.</p></section>;
+  return (
+    <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+      <div className="mb-5"><h2 className="text-lg font-bold">Header, footer & contact settings</h2><p className="mt-1 text-sm text-slate-500">Edit navigation links, logo URL, footer content, school contact details and social links. Saving a draft does not change the live site.</p></div>
+      <AdminJsonEditor label="Website settings" value={draft} onChange={setDraft} media={media} />
+      <div className="mt-5 flex flex-wrap gap-3 border-t border-slate-100 pt-4">
+        <button disabled={busy} onClick={() => save(false)} className="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-bold disabled:opacity-60"><Save className="size-4" /> Save draft</button>
+        <button disabled={busy} onClick={() => save(true)} className="inline-flex items-center gap-2 rounded-lg bg-[#21156a] px-4 py-2.5 text-sm font-bold text-white disabled:opacity-60"><Send className="size-4" /> Publish</button>
+      </div>
+      {message && <p role="status" className={`mt-4 text-sm font-semibold ${message.startsWith("Could not") ? "text-red-700" : "text-emerald-700"}`}>{message}</p>}
+    </section>
+  );
 }

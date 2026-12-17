@@ -73,9 +73,23 @@ const defaultCourses: ItCourses = {
 export function HomepagePromotions({ published }: { published?: Record<string, unknown> }) {
   const ticker = (published?.["announcement_ticker"] as AnnouncementTicker | undefined) ?? defaultTicker;
   const courses = (published?.["it_courses"] as ItCourses | undefined) ?? defaultCourses;
+  const [publishedAnnouncements, setPublishedAnnouncements] = useState<string[]>([]);
+  useEffect(() => {
+    let active = true;
+    fetch("/api/cms/public/announcements", { cache: "no-store" })
+      .then((response) => response.ok ? response.json() : [])
+      .then((value: Array<{ title?: string; body?: string }>) => {
+        if (!active) return;
+        setPublishedAnnouncements(value
+          .map((item) => [item.title, item.body].filter((part): part is string => Boolean(part?.trim())).join(" — "))
+          .filter(Boolean));
+      })
+      .catch(() => undefined);
+    return () => { active = false; };
+  }, []);
   const messages = ticker.enabled === false
     ? []
-    : (ticker.announcements?.filter((message) => message.trim()) ?? defaultTicker.announcements ?? []);
+    : [...publishedAnnouncements, ...(ticker.announcements?.filter((message) => message.trim()) ?? defaultTicker.announcements ?? [])];
   const visibleCourses = courses.enabled === false
     ? []
     : (courses.courses?.filter((course) => course.enabled !== false) ?? defaultCourses.courses ?? []);

@@ -12,14 +12,37 @@ import {
   facultyMembers,
   leadershipProfile,
 } from "@/lib/faculty-data";
+import type { DailyActivity, FacultyMember } from "@/lib/faculty-data";
 
-export function FacultyDirectorySection() {
-  const [selectedDepartment, setSelectedDepartment] = useState<(typeof facultyDepartments)[number]>("All Specializations");
+const objectValue = (value: unknown): Record<string, unknown> =>
+  value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
+const stringValue = (value: unknown, fallback: string) => typeof value === "string" ? value : fallback;
+const isFacultyMember = (value: unknown): value is FacultyMember => {
+  const member = objectValue(value);
+  return ["id", "name", "designation", "specialization", "department", "qualification", "experience"]
+    .every((key) => typeof member[key] === "string");
+};
+const isDailyActivity = (value: unknown): value is DailyActivity => {
+  const activity = objectValue(value);
+  return ["id", "name", "category", "image", "description", "learningBenefits"]
+    .every((key) => typeof activity[key] === "string")
+    && Array.isArray(activity["responsibleTeachers"])
+    && activity["responsibleTeachers"].every((teacher) => typeof teacher === "string");
+};
+
+export function FacultyDirectorySection({ config }: { config?: unknown }) {
+  const content = objectValue(config);
+  const leadership = isFacultyMember(content["leadership"]) ? content["leadership"] : leadershipProfile;
+  const departmentOptions = Array.isArray(content["departments"])
+    ? content["departments"].filter((item): item is string => typeof item === "string")
+    : [...facultyDepartments];
+  const members = Array.isArray(content["members"]) ? content["members"].filter(isFacultyMember) : facultyMembers;
+  const [selectedDepartment, setSelectedDepartment] = useState<string>("All Specializations");
 
   const visibleFaculty =
     selectedDepartment === "All Specializations"
-      ? facultyMembers
-      : facultyMembers.filter((member) => member.department === selectedDepartment);
+      ? members
+      : members.filter((member) => member.department === selectedDepartment);
 
   return (
     <>
@@ -29,10 +52,10 @@ export function FacultyDirectorySection() {
           <SectionReveal>
             <div className="grid items-center gap-10 rounded-3xl border border-border/80 bg-background/92 p-6 shadow-sm md:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] md:gap-12 md:p-10">
               <div className="mx-auto w-full max-w-xs overflow-hidden rounded-2xl border border-border/70 shadow-md">
-                {leadershipProfile.photo && (
+                {leadership.photo && (
                   <ResponsiveImage
-                    src={leadershipProfile.photo}
-                    alt={`${leadershipProfile.name}, ${leadershipProfile.designation}`}
+                    src={leadership.photo}
+                    alt={`${leadership.name}, ${leadership.designation}`}
                     width={768}
                     height={960}
                     sizes="(min-width: 768px) 256px, 100vw"
@@ -42,20 +65,18 @@ export function FacultyDirectorySection() {
                 )}
               </div>
               <div>
-                <p className="eyebrow">Academic Leadership</p>
-                <h2 className="mt-3 text-3xl font-extrabold md:text-4xl">{leadershipProfile.name}</h2>
-                <p className="mt-2 text-sm font-semibold text-brand-red">{leadershipProfile.designation}</p>
-                <p className="mt-5 text-base leading-7 text-muted-foreground">
-                  Our educators guide students to build strong academic foundations, explore ideas with confidence, and connect learning with technology, creativity, and character.
-                </p>
+                <p className="eyebrow">{stringValue(content["leadershipEyebrow"], "Academic Leadership")}</p>
+                <h2 className="mt-3 text-3xl font-extrabold md:text-4xl">{leadership.name}</h2>
+                <p className="mt-2 text-sm font-semibold text-brand-red">{leadership.designation}</p>
+                <p className="mt-5 text-base leading-7 text-muted-foreground">{stringValue(content["leadershipDescription"], "Our educators guide students to build strong academic foundations, explore ideas with confidence, and connect learning with technology, creativity, and character.")}</p>
                 <div className="mt-6 grid gap-3 sm:grid-cols-2">
                   <div className="rounded-xl border border-border/70 bg-brand-soft/45 p-4">
                     <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Specialization</p>
-                    <p className="mt-1 text-sm font-semibold text-foreground">{leadershipProfile.specialization}</p>
+                    <p className="mt-1 text-sm font-semibold text-foreground">{leadership.specialization}</p>
                   </div>
                   <div className="rounded-xl border border-border/70 bg-brand-soft/45 p-4">
                     <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Campus</p>
-                    <p className="mt-1 text-sm font-semibold text-foreground">DM Chapter G, Magnolia</p>
+                    <p className="mt-1 text-sm font-semibold text-foreground">{stringValue(content["campus"], "DM Chapter G, Magnolia")}</p>
                   </div>
                 </div>
               </div>
@@ -70,15 +91,13 @@ export function FacultyDirectorySection() {
           <SectionReveal>
             <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
               <div>
-                <p className="eyebrow">Teaching Staff Directory</p>
-                <StaggerHeading text="Subject Specialists & Educators" className="section-title" />
-                <p className="section-copy">
-                  Browse our teaching departments by academic specialization. Individual teacher profiles and verified credentials are updated directly with the school office.
-                </p>
+                <p className="eyebrow">{stringValue(content["directoryEyebrow"], "Teaching Staff Directory")}</p>
+                <StaggerHeading text={stringValue(content["directoryHeading"], "Subject Specialists & Educators")} className="section-title" />
+                <p className="section-copy">{stringValue(content["directoryDescription"], "Browse our teaching departments by academic specialization. Individual teacher profiles and verified credentials are updated directly with the school office.")}</p>
               </div>
               <Button asChild variant="premium" size="lg" className="shrink-0">
                 <AppLink href="/contact">
-                  Request full staff list <ArrowRight />
+                  {stringValue(content["directoryCtaText"], "Request full staff list")} <ArrowRight />
                 </AppLink>
               </Button>
             </div>
@@ -90,7 +109,7 @@ export function FacultyDirectorySection() {
             role="tablist"
             aria-label="Filter faculty by subject specialization"
           >
-            {facultyDepartments.map((department) => (
+            {departmentOptions.map((department) => (
               <Button
                 key={department}
                 type="button"
@@ -176,13 +195,18 @@ export function FacultyDirectorySection() {
   );
 }
 
-export function DailyActivitiesSection() {
-  const [selectedCategory, setSelectedCategory] = useState<(typeof activityCategories)[number]>("All Activities");
+export function DailyActivitiesSection({ config }: { config?: unknown }) {
+  const content = objectValue(config);
+  const categories = Array.isArray(content["categories"])
+    ? content["categories"].filter((item): item is string => typeof item === "string")
+    : [...activityCategories];
+  const activities = Array.isArray(content["items"]) ? content["items"].filter(isDailyActivity) : dailyActivities;
+  const [selectedCategory, setSelectedCategory] = useState<string>(categories[0] ?? "All Activities");
 
   const visibleActivities =
-    selectedCategory === "All Activities"
-      ? dailyActivities
-      : dailyActivities.filter((activity) => activity.category === selectedCategory);
+    selectedCategory === (categories[0] ?? "All Activities")
+      ? activities
+      : activities.filter((activity) => activity.category === selectedCategory);
 
   return (
     <section id="daily-activities" className="py-20 md:py-28">
@@ -190,15 +214,13 @@ export function DailyActivitiesSection() {
         <SectionReveal>
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <div>
-              <p className="eyebrow">Daily School Life</p>
-              <StaggerHeading text="Daily Activities & Responsible Teachers" className="section-title" />
-              <p className="section-copy">
-                Structured physical, academic, creative, and character-building activities keep every school day balanced, active, and purposeful.
-              </p>
+              <p className="eyebrow">{stringValue(content["eyebrow"], "Daily School Life")}</p>
+              <StaggerHeading text={stringValue(content["heading"], "Daily Activities & Responsible Teachers")} className="section-title" />
+              <p className="section-copy">{stringValue(content["description"], "Structured physical, academic, creative, and character-building activities keep every school day balanced, active, and purposeful.")}</p>
             </div>
             <Button asChild variant="premiumOutline" size="lg" className="shrink-0">
-              <AppLink href="/contact">
-                Confirm schedule with office <ArrowRight />
+              <AppLink href={stringValue(content["ctaHref"], "/contact")}>
+                {stringValue(content["ctaText"], "Confirm schedule with office")} <ArrowRight />
               </AppLink>
             </Button>
           </div>
@@ -210,7 +232,7 @@ export function DailyActivitiesSection() {
           role="tablist"
           aria-label="Filter daily activities by category"
         >
-          {activityCategories.map((category) => (
+          {categories.map((category) => (
             <Button
               key={category}
               type="button"
@@ -253,7 +275,7 @@ export function DailyActivitiesSection() {
 
                     <div className="mt-4 rounded-xl border border-border/70 bg-brand-soft/45 p-3.5">
                       <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-brand-red">
-                        <Sparkles className="size-3.5" aria-hidden="true" /> Learning Benefits
+                        <Sparkles className="size-3.5" aria-hidden="true" /> {stringValue(content["benefitsLabel"], "Learning Benefits")}
                       </p>
                       <p className="mt-1 text-xs leading-5 text-foreground/85">{activity.learningBenefits}</p>
                     </div>
@@ -261,7 +283,7 @@ export function DailyActivitiesSection() {
 
                   <div className="mt-5 border-t border-border/70 pt-4">
                     <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                      <UserCheck className="size-3.5 text-primary" aria-hidden="true" /> Responsible Teacher(s)
+                      <UserCheck className="size-3.5 text-primary" aria-hidden="true" /> {stringValue(content["teachersLabel"], "Responsible Teacher(s)")}
                     </p>
                     <ul className="mt-1.5 space-y-1">
                       {activity.responsibleTeachers.map((teacher) => (

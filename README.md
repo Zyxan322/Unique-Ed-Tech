@@ -27,7 +27,17 @@ This project uses TanStack Start with Nitro's Vercel preset. Import `Zyxan322/Un
 
 Use `bun run build` as the build command and leave the output directory on automatic detection. Do not configure this as a static site: Vercel needs the server output for TanStack Start routes.
 
-The app currently requires no environment variables. If that changes, add secrets in Vercel Project Settings rather than committing them.
+Configure these secrets in Vercel Project Settings before using the CMS:
+
+- `DATABASE_URL`: Neon PostgreSQL connection string.
+- `CMS_SETUP_TOKEN`: One-time token used to create the first administrator.
+- `ADMIN_SETUP_EMAIL`: Initial administrator email.
+- `ADMIN_SETUP_PASSWORD`: Initial administrator password (at least 12 characters).
+- `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`: Required for media uploads.
+- `CLOUDINARY_FOLDER`: Optional upload folder name.
+- `VITE_SITE_URL`: Optional public site URL.
+
+Open `/admin/login`, choose "First-time secure setup", and enter the setup token and administrator details. Remove or rotate `CMS_SETUP_TOKEN` after setup.
 
 ## Built with
 

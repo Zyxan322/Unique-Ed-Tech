@@ -46,6 +46,6 @@ export async function hashPassword(password: string) {
 }
 
 export function sessionCookie(token: string) {
-  const secure = process.env.VERCEL === "1" ? "; Secure" : "";
+  const secure = process.env["VERCEL"] === "1" ? "; Secure" : "";
   return `${SESSION_COOKIE}=${token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=43200${secure}`;
 }

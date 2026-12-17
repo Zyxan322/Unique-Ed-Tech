@@ -11,25 +11,36 @@ import {
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { AppLink } from "@/components/app-link";
 import artwork from "@/assets/Unlock Your Digital Future.webp";
+import { useCmsSettings } from "@/lib/use-cms-settings";
 
 export function ItCoursesPopup() {
   const [open, setOpen] = useState(false);
+  const popup = useCmsSettings().popup ?? {};
 
   useEffect(() => {
     let timer = 0;
     const showPopup = () => setOpen(true);
+    if (popup.enabled === false) return;
+    const frequency = popup.frequency || "every-visit";
+    if (frequency === "once" && window.localStorage.getItem("unique-edtech-popup-seen") === "1") return;
+    if (frequency === "session" && window.sessionStorage.getItem("unique-edtech-popup-seen") === "1") return;
+    const show = () => {
+      showPopup();
+      if (frequency === "once") window.localStorage.setItem("unique-edtech-popup-seen", "1");
+      if (frequency === "session") window.sessionStorage.setItem("unique-edtech-popup-seen", "1");
+    };
 
     if (document.readyState === "complete") {
-      timer = window.setTimeout(showPopup, 450);
+      timer = window.setTimeout(show, Math.max(0, Number(popup.delayMilliseconds) || 450));
     } else {
-      window.addEventListener("load", showPopup, { once: true });
+      window.addEventListener("load", show, { once: true });
     }
 
     return () => {
       window.clearTimeout(timer);
-      window.removeEventListener("load", showPopup);
+      window.removeEventListener("load", show);
     };
-  }, []);
+  }, [popup.enabled, popup.delayMilliseconds, popup.frequency]);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -41,13 +52,13 @@ export function ItCoursesPopup() {
             Promotional information about IT courses at Unique School System.
           </DialogDescription>
           <AppLink
-            href="/programs"
+            href={popup.href || "/programs"}
             aria-label="View IT courses and special offers"
             className="it-courses-popup-artwork-link"
           >
             <img
-              src={artwork}
-              alt="Unique School System: Unlock Your Digital Future — view IT courses and special offers"
+              src={popup.image || artwork}
+              alt={popup.alt || "Unique School System: Unlock Your Digital Future — view IT courses and special offers"}
               width={1491}
               height={1055}
               fetchPriority="high"

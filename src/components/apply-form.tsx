@@ -6,11 +6,9 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { SectionReveal } from "@/components/section-reveal";
 import { grades, programs } from "@/lib/site-data";
-
-const WHATSAPP_NUMBER = "923004140855";
+import { useCmsSettings } from "@/lib/use-cms-settings";
 
 const titleCase = (value: string) => value.replaceAll("-", " ").replace(/\b\w/g, (c) => c.toUpperCase());
-const courseOptions = [...grades.map(titleCase), ...programs.map(titleCase)];
 
 const emptyForm = {
   studentName: "",
@@ -28,8 +26,11 @@ const emptyForm = {
 type FormState = typeof emptyForm;
 
 export function ApplyForm({ initialCourse, compact }: { initialCourse?: string; compact?: boolean } = {}) {
+  const whatsappNumber = useCmsSettings().contact?.whatsappNumber || "923004140855";
   const [form, setForm] = useState<FormState>({ ...emptyForm, course: initialCourse ?? "" });
   const [sent, setSent] = useState<string | null>(null);
+  const [error, setError] = useState("");
+  const [sending, setSending] = useState(false);
   const set = (key: keyof FormState) => (event: { target: { value: string } }) => setForm((prev) => ({ ...prev, [key]: event.target.value }));
 
   const buildMessage = () =>
@@ -50,12 +51,28 @@ export function ApplyForm({ initialCourse, compact }: { initialCourse?: string; 
       `*Message:* ${form.notes || "—"}`,
     ].join("\n");
 
-  const submit = (event: FormEvent) => {
+  const submit = async (event: FormEvent) => {
     event.preventDefault();
+    setSending(true);
+    setError("");
     const message = buildMessage();
-    const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
-    window.open(url, "_blank", "noopener,noreferrer");
-    setSent(url);
+    const url = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
+    try {
+      const response = await fetch("/api/cms/enquiries", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ formType: "admission", payload: form }),
+      });
+      if (!response.ok) {
+        const result = await response.json() as { error?: string };
+        throw new Error(result.error || "Your application could not be submitted.");
+      }
+      setSent(url);
+    } catch (submissionError) {
+      setError(submissionError instanceof Error ? submissionError.message : "Your application could not be submitted. Please try again.");
+    } finally {
+      setSending(false);
+    }
   };
 
   if (sent) {
@@ -64,7 +81,7 @@ export function ApplyForm({ initialCourse, compact }: { initialCourse?: string; 
         <div className={compact ? "text-center" : "mx-auto max-w-3xl px-6 text-center"}>
           <CheckCircle2 className="mx-auto size-16 text-brand-red" />
           <h2 className="mt-6 text-4xl font-extrabold">Application ready to send.</h2>
-          <p className="mt-4 text-muted-foreground">Your details have been turned into a WhatsApp message. If the chat did not open automatically, use the button below and press send.</p>
+          <p className="mt-4 text-muted-foreground">Your application was received by the school. You can also send the details through WhatsApp below.</p>
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
             <Button asChild variant="premium" size="xl"><a href={sent} target="_blank" rel="noreferrer"><MessageCircle /> Open WhatsApp</a></Button>
             <Button variant="premiumOutline" size="xl" onClick={() => { setForm(emptyForm); setSent(null); }}>Submit another application</Button>
@@ -80,7 +97,7 @@ export function ApplyForm({ initialCourse, compact }: { initialCourse?: string; 
         <SectionReveal>
           <p className="text-xs font-bold uppercase tracking-[.2em] text-brand-red">Admission form</p>
           <h2 className={compact ? "mt-3 text-3xl font-extrabold" : "mt-4 text-4xl font-extrabold md:text-5xl"}>{initialCourse ? `Apply for ${initialCourse}` : "Apply for admission."}</h2>
-          <p className="mt-4 text-muted-foreground">Fill in the details, choose the course, and pressing submit will prepare a complete WhatsApp message for the school office.</p>
+          <p className="mt-4 text-muted-foreground">Fill in the details to send your application to the school. You can also open WhatsApp with the same details afterward.</p>
         </SectionReveal>
 
         <form onSubmit={submit} className="mt-8 space-y-10">
@@ -118,7 +135,8 @@ export function ApplyForm({ initialCourse, compact }: { initialCourse?: string; 
             <Textarea id="notes" rows={4} value={form.notes} onChange={set("notes")} placeholder="Questions or additional information for the admissions team" />
           </fieldset>
 
-          <Button type="submit" variant="premium" size="xl" className="w-full sm:w-auto">Submit & send on WhatsApp <ArrowRight /></Button>
+          {error && <p role="alert" className="text-sm font-semibold text-red-700">{error}</p>}
+          <Button type="submit" disabled={sending} variant="premium" size="xl" className="w-full sm:w-auto">{sending ? "Submitting..." : "Submit application"} <ArrowRight /></Button>
         </form>
       </div>
     </section>
@@ -133,5 +151,3 @@ function Field({ id, label, value, onChange, type = "text", required, className 
     </div>
   );
 }
-
-export { courseOptions };

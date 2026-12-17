@@ -10,6 +10,7 @@ import heroVideo from "@/assets/hero-video.mp4?url";
 import { useCmsPage } from "@/lib/use-cms-page";
 import { HomepagePromotions } from "@/components/homepage-promotions";
 import { ItCoursesPopup } from "@/components/it-courses-popup";
+import { useCmsSettings } from "@/lib/use-cms-settings";
 
 export const Route = createFileRoute("/")({
   head: () => ({ meta: [
@@ -27,8 +28,11 @@ export const Route = createFileRoute("/")({
 
 function HomePage() {
   const cms = useCmsPage("home");
+  const siteSettings = useCmsSettings();
+  const socialLinks = siteSettings.footer?.socialLinks ?? [];
+  const contactSettings = siteSettings.contact ?? {};
   const hero = cms?.published?.["hero"] as
-    | { eyebrow?: string; heading?: string; subtitle?: string; description?: string; ctaText?: string; ctaHref?: string; secondaryCtaText?: string; secondaryCtaHref?: string; backgroundImage?: string }
+    | { enabled?: boolean; eyebrow?: string; heading?: string; subtitle?: string; description?: string; ctaText?: string; ctaHref?: string; secondaryCtaText?: string; secondaryCtaHref?: string; backgroundImage?: string; videoEnabled?: boolean; highlights?: string[] }
     | undefined;
   const heroRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -55,7 +59,7 @@ function HomePage() {
   useEffect(() => {
     const heroEl = heroRef.current;
     const videoEl = videoRef.current;
-    if (!heroEl || !videoEl) return;
+    if (!heroEl || !videoEl || hero?.videoEnabled === false) return;
     if (window.matchMedia("(max-width: 767px)").matches) return;
     if ("connection" in navigator) {
       const connection = (navigator as Navigator & {
@@ -96,10 +100,10 @@ function HomePage() {
       window.clearTimeout(startTimer);
       observer.disconnect();
     };
-  }, []);
+  }, [hero?.videoEnabled]);
 
   return <>
-    <section ref={heroRef} className="hero-3d relative h-[100svh] min-h-[680px] overflow-hidden bg-primary text-hero-foreground">
+    <section hidden={hero?.enabled === false} ref={heroRef} className="hero-3d relative h-[100svh] min-h-[680px] overflow-hidden bg-primary text-hero-foreground">
       {/* Background Video Layer */}
       <div className="hero-layer-bg absolute inset-0">
         {hero?.backgroundImage && (
@@ -112,12 +116,13 @@ function HomePage() {
         )}
         <video
           ref={videoRef}
-          poster={heroPoster}
+          poster={hero?.backgroundImage || heroPoster}
           muted
           loop
           playsInline
           preload="none"
           className="absolute inset-0 h-full w-full object-cover"
+          hidden={hero?.videoEnabled === false}
         />
       </div>
 
@@ -138,12 +143,11 @@ function HomePage() {
             <Button asChild variant="heroOutline" size="xl"><AppLink href={hero?.secondaryCtaHref || "/admissions/apply"}>{hero?.secondaryCtaText || "Apply now"} <ArrowRight /></AppLink></Button>
           </div>
           <div className="hero-layer-float mt-7 flex flex-wrap gap-3">
-            <span className="rounded-lg border border-primary-foreground/25 bg-primary-foreground/10 px-4 py-3 text-xs font-semibold backdrop-blur-md">Future-Ready Learning</span>
-            <span className="rounded-lg border border-primary-foreground/25 bg-primary-foreground/10 px-4 py-3 text-xs font-semibold backdrop-blur-md">STEM + Technology</span>
+            {(hero?.highlights?.length ? hero.highlights : ["Future-Ready Learning", "STEM + Technology"]).map((highlight, index) => <span key={`${highlight}-${index}`} className="rounded-lg border border-primary-foreground/25 bg-primary-foreground/10 px-4 py-3 text-xs font-semibold backdrop-blur-md">{highlight}</span>)}
           </div>
           <div className="absolute right-20 top-28 z-20 flex flex-col gap-2 sm:gap-3 lg:top-56 xl:right-6" role="group" aria-label="Official social media and contact links">
             <a
-              href="https://www.youtube.com/@DMChapter"
+              href={socialLinks[0]?.href || "https://www.youtube.com/@DMChapter"}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Unique EdTech on YouTube"
@@ -155,7 +159,7 @@ function HomePage() {
               </svg>
             </a>
             <a
-              href="https://wa.me/923004140855"
+              href={socialLinks[1]?.href || `https://wa.me/${contactSettings.whatsappNumber || "923004140855"}`}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Chat with Unique EdTech on WhatsApp"
@@ -167,7 +171,7 @@ function HomePage() {
               </svg>
             </a>
             <a
-              href="https://www.facebook.com/dmchapter"
+              href={socialLinks[2]?.href || "https://www.facebook.com/dmchapter"}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Unique EdTech on Facebook"
@@ -179,7 +183,7 @@ function HomePage() {
               </svg>
             </a>
             <a
-              href="https://www.instagram.com/unqiueedtech/"
+              href={socialLinks[3]?.href || "https://www.instagram.com/unqiueedtech/"}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Unique EdTech on Instagram"
@@ -189,9 +193,9 @@ function HomePage() {
               <Instagram className="size-4" aria-hidden="true" />
             </a>
             <a
-              href="mailto:uniquedmchapter@gmail.com"
+              href={`mailto:${contactSettings.email || "uniquedmchapter@gmail.com"}`}
               aria-label="Email Unique EdTech"
-              title="Email — uniquedmchapter@gmail.com"
+              title={`Email — ${contactSettings.email || "uniquedmchapter@gmail.com"}`}
               className="grid size-10 place-items-center rounded-full border border-primary-foreground/25 bg-primary-foreground/10 text-primary-foreground/90 backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:scale-110 hover:border-brand-gold hover:bg-primary-foreground/20 hover:text-brand-gold"
             >
               <svg viewBox="0 0 24 24" className="size-4 fill-none stroke-current" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -206,7 +210,7 @@ function HomePage() {
     </section>
 
     <HomepagePromotions published={cms?.published ?? {}} />
-    <HomepageSections />
+    <HomepageSections published={cms?.published ?? {}} sectionOrder={cms?.sectionOrder} />
     <ItCoursesPopup />
   </>;
 }

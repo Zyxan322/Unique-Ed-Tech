@@ -16,13 +16,38 @@ const groups = [
   { label: "Technology & STEM programs", items: programs.map((p) => ({ name: titleCase(p), image: progImgs[p] ?? images.coding, text: "Hands-on projects that build digital skills, problem-solving and creativity." })) },
 ];
 
-export function CourseGrid() {
+type CourseCard = { title: string; image: string; description: string; href: string; enabled?: boolean };
+type CourseCatalog = {
+  eyebrow?: string;
+  heading?: string;
+  academicLevelsLabel?: string;
+  technologyProgramsLabel?: string;
+  courseCtaLabel?: string;
+  academicLevels?: CourseCard[];
+  technologyPrograms?: CourseCard[];
+};
+
+function isCourseCard(value: unknown): value is CourseCard {
+  if (!value || typeof value !== "object") return false;
+  const card = value as Record<string, unknown>;
+  return typeof card["title"] === "string" && typeof card["image"] === "string"
+    && typeof card["description"] === "string" && typeof card["href"] === "string";
+}
+
+export function CourseGrid({ catalog }: { catalog?: unknown }) {
   const [course, setCourse] = useState<string | null>(null);
+  const cmsCatalog = catalog && typeof catalog === "object" && !Array.isArray(catalog)
+    ? catalog as CourseCatalog
+    : undefined;
+  const editableGroups = [
+    { label: cmsCatalog?.academicLevelsLabel || "Academic levels", items: Array.isArray(cmsCatalog?.academicLevels) ? cmsCatalog.academicLevels.filter(isCourseCard).filter((item) => item.enabled !== false).map((item) => ({ name: item.title, image: item.image, text: item.description })) : groups[0]!.items },
+    { label: cmsCatalog?.technologyProgramsLabel || "Technology & STEM programs", items: Array.isArray(cmsCatalog?.technologyPrograms) ? cmsCatalog.technologyPrograms.filter(isCourseCard).filter((item) => item.enabled !== false).map((item) => ({ name: item.title, image: item.image, text: item.description })) : groups[1]!.items },
+  ];
   return (
     <section className="py-24">
       <div className="mx-auto max-w-7xl px-6">
-        <SectionReveal><p className="eyebrow">All courses</p><h2 className="section-title">Choose a course and apply.</h2></SectionReveal>
-        {groups.map((g) => (
+        <SectionReveal><p className="eyebrow">{cmsCatalog?.eyebrow || "All courses"}</p><h2 className="section-title">{cmsCatalog?.heading || "Choose a course and apply."}</h2></SectionReveal>
+        {editableGroups.map((g) => (
           <div key={g.label} className="mt-14">
             <h3 className="text-sm font-bold uppercase tracking-[.2em] text-brand-gold">{g.label}</h3>
             <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -32,7 +57,7 @@ export function CourseGrid() {
                   <div className="flex flex-1 flex-col p-5">
                     <h4 className="text-lg font-bold">{c.name}</h4>
                     <p className="mt-2 flex-1 text-sm leading-6 text-muted-foreground">{c.text}</p>
-                    <button type="button" onClick={() => setCourse(c.name)} className="card-cta mt-5 inline-flex items-center gap-2 text-sm font-bold text-brand-red">Explore course <ArrowRight className="card-arrow size-4" /></button>
+                    <button type="button" onClick={() => setCourse(c.name)} className="card-cta mt-5 inline-flex items-center gap-2 text-sm font-bold text-brand-red">{cmsCatalog?.courseCtaLabel || "Explore course"} <ArrowRight className="card-arrow size-4" /></button>
                   </div>
                 </TiltCard>
               ))}

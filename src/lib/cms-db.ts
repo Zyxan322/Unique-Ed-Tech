@@ -3,8 +3,8 @@ import pg from "pg";
 const { Pool } = pg;
 
 const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
-  ssl: process.env.DATABASE_URL?.includes("localhost") ? false : { rejectUnauthorized: false },
+  connectionString: process.env["DATABASE_URL"],
+  ssl: process.env["DATABASE_URL"]?.includes("localhost") ? false : { rejectUnauthorized: false },
   max: 5,
 });
 
@@ -51,9 +51,11 @@ export async function migrateCms() {
       type TEXT NOT NULL DEFAULT 'section',
       draft JSONB NOT NULL DEFAULT '{}'::jsonb,
       published JSONB NOT NULL DEFAULT '{}'::jsonb,
+      sort_order INTEGER NOT NULL DEFAULT 0,
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       UNIQUE(page_id, key)
     );
+    ALTER TABLE page_sections ADD COLUMN IF NOT EXISTS sort_order INTEGER NOT NULL DEFAULT 0;
     CREATE TABLE IF NOT EXISTS media_assets (
       id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
       url TEXT NOT NULL,
@@ -77,6 +79,16 @@ export async function migrateCms() {
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
+    CREATE TABLE IF NOT EXISTS contact_submissions (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      form_type TEXT NOT NULL CHECK (form_type IN ('contact', 'admission')),
+      payload JSONB NOT NULL,
+      status TEXT NOT NULL DEFAULT 'new' CHECK (status IN ('new', 'reviewed', 'closed')),
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    CREATE INDEX IF NOT EXISTS contact_submissions_created_at_idx ON contact_submissions (created_at DESC);
+    CREATE INDEX IF NOT EXISTS contact_submissions_status_idx ON contact_submissions (status);
     CREATE TABLE IF NOT EXISTS site_settings (
       key TEXT PRIMARY KEY,
       value JSONB NOT NULL DEFAULT '{}'::jsonb,
