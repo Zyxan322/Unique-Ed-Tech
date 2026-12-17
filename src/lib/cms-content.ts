@@ -171,7 +171,7 @@ const defaultHomeContent: JsonObject = {
   announcement_ticker: {
     enabled: true,
     label: "ANNOUNCEMENTS",
-    speed: 36,
+    speed: 24,
     announcements: [
       "Shaping Bright Futures Through Quality Education.",
       "Admissions Open – Join Unique School System.",

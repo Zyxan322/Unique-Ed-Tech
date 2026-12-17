@@ -90,6 +90,7 @@ export function HomepagePromotions({ published }: { published?: Record<string, u
   const messages = ticker.enabled === false
     ? []
     : [...publishedAnnouncements, ...(ticker.announcements?.filter((message) => message.trim()) ?? defaultTicker.announcements ?? [])];
+  const tickerDuration = Math.min(24, Math.max(12, Number(ticker.speed) || 24));
   const visibleCourses = courses.enabled === false
     ? []
     : (courses.courses?.filter((course) => course.enabled !== false) ?? defaultCourses.courses ?? []);
@@ -104,9 +105,9 @@ export function HomepagePromotions({ published }: { published?: Record<string, u
           <div className="announcement-ticker-window">
             <div
               className="announcement-ticker-track"
-              style={{ "--ticker-duration": `${Math.max(12, Number(ticker.speed) || 24)}s` } as CSSProperties}
+              style={{ "--ticker-duration": `${tickerDuration}s` } as CSSProperties}
             >
-              {[0, 1, 2, 3].map((copy) => (
+              {[0, 1].map((copy) => (
                 <div className="announcement-ticker-copy" key={copy} aria-hidden={copy === 1}>
                   {messages.map((message, index) => (
                     <span className="announcement-item" key={`${copy}-${index}`}>
