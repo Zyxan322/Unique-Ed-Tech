@@ -18,7 +18,7 @@ export function SectionReveal({
 
   useEffect(() => {
     const node = ref.current;
-    if (!node || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!node) return;
 
     let cancelled = false;
     let revertContext: (() => void) | undefined;
@@ -86,7 +86,7 @@ export function StaggerHeading({
 
   useEffect(() => {
     const node = ref.current;
-    if (!node || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!node) return;
 
     const wordSpans = node.querySelectorAll<HTMLElement>("[data-word]");
     if (!wordSpans.length) return;
@@ -198,7 +198,7 @@ export function AnimatedCounter({
 
   useEffect(() => {
     const node = ref.current;
-    if (!node || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!node) return;
 
     const counter = { val: 0 };
     let cancelled = false;

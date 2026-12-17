@@ -43,7 +43,7 @@ function HomePage() {
 
   useEffect(() => {
     const el = heroRef.current;
-    if (!el || window.matchMedia("(max-width: 768px), (prefers-reduced-motion: reduce)").matches) return;
+    if (!el || window.matchMedia("(max-width: 768px)").matches) return;
     let raf = 0;
     let lastP = -1;
     const update = () => {
@@ -65,13 +65,6 @@ function HomePage() {
     const heroEl = heroRef.current;
     const videoEl = videoRef.current;
     if (!heroEl || !videoEl || hero?.videoEnabled === false) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if ("connection" in navigator) {
-      const connection = (navigator as Navigator & {
-        connection?: { saveData?: boolean };
-      }).connection;
-      if (connection?.saveData) return;
-    }
 
     const playVideo = () => {
       if (!videoEl.src) {

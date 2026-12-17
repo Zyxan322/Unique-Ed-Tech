@@ -8,7 +8,7 @@ export function TiltCard({ className, children, ...props }: HTMLAttributes<HTMLE
   useEffect(() => () => { if (rafRef.current) cancelAnimationFrame(rafRef.current); }, []);
 
   const move = (event: PointerEvent<HTMLElement>) => {
-    if (event.pointerType === "touch" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (event.pointerType === "touch") return;
     const clientX = event.clientX;
     const clientY = event.clientY;
     if (rafRef.current) return;

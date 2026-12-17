@@ -177,7 +177,6 @@ function CourseCarousel({ courses, autoplay, interval }: { courses: ItCourse[]; 
 
   useEffect(() => {
     if (!api || !autoplay || hovered) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = window.setInterval(() => {
       if (api.canScrollNext()) api.scrollNext();
       else api.scrollTo(0);

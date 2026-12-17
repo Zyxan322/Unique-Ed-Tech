@@ -275,12 +275,6 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .announcement-ticker-track {
-    animation: none;
-  }
-}
-
 .it-courses-popup-overlay {
   background: oklch(0.16 0.045 285 / 82%);
   backdrop-filter: blur(3px);
@@ -365,16 +359,6 @@
     right: -0.45rem;
     width: 2.6rem;
     height: 2.6rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .it-courses-popup-overlay,
-  .it-courses-popup-content {
-    animation-duration: 1ms;
-  }
-  .it-courses-popup-close {
-    transition: none;
   }
 }
 
@@ -604,15 +588,6 @@
   .fog-section::after { height: 88px; bottom: -44px; opacity: .5; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
-  .card-3d:hover { transform: none; }
-  .premium-card, .premium-card:hover, .floating-chip:hover, .footer-logo-shell:hover, .footer-social:hover { transform: none !important; }
-  .premium-card .card-media, .premium-card:hover .card-media { transform: none; }
-  .fog-section::after, .footer-cloud { display: none; }
-  .ambient-glow { animation: none !important; }
-}
-
 /* ===== Cinematic 3D scroll depth ===== */
 .hero-3d { --hero-p: 0; perspective: 1200px; }
 .hero-layer-bg { transform: translate3d(0, calc(var(--hero-p) * 18%), 0) scale(calc(1 + var(--hero-p) * .12)); will-change: transform; }
@@ -628,14 +603,9 @@
 @supports (animation-timeline: view()) {
   main section:not(.hero-3d) > div > img { animation: img-drift linear both; animation-timeline: view(); }
 }
-@media (prefers-reduced-motion: reduce) {
-  .hero-layer-bg, .hero-layer-fg, .hero-layer-float, .hero-particles span { transform: none !important; animation: none !important; opacity: 1; }
-  main section, main img, .premium-footer { animation: none !important; }
-}
 @media (max-width: 768px) {
   .hero-particles { display: none; }
   .hero-layer-bg, .hero-layer-fg, .hero-layer-float { transform: none; will-change: auto; }
-  .hero-layer-fg { animation: none; }
   main section:not(.hero-3d) img.card-media { animation: none; }
 }
 
@@ -718,12 +688,4 @@
   33%  { transform: translate3d( 115px,  58px, 0) scale(1.04); }
   66%  { transform: translate3d( -92px, -38px, 0) scale(0.97); }
   100% { transform: translate3d(   0px,   0px, 0) scale(1.00); }
-}
-
-/* Reduced motion accessibility */
-@media (prefers-reduced-motion: reduce) {
-  .ar-r1, .ar-b1, .ar-r2, .ar-b2, .ar-blend, .ar-atm {
-    animation: none !important;
-    transform: none !important;
-  }
 }

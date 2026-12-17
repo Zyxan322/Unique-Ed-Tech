@@ -8,7 +8,6 @@ export function ParallaxImage({ src, alt, className }: { src: string; alt: strin
     const image = ref.current;
     if (
       !image ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
       window.matchMedia("(max-width: 767px)").matches
     ) {
       return;
