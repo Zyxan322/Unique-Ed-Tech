@@ -3,6 +3,8 @@ import { useCallback, useEffect, useState, type FormEvent, type ReactNode, type 
 import {
   ArrowDown,
   ArrowUp,
+  FileText,
+  Home,
   Image as ImageIcon,
   Inbox,
   LayoutDashboard,
@@ -63,25 +65,61 @@ function AdminApp() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-100 text-slate-900">
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 border-r border-slate-200 bg-white md:flex md:flex-col">
-        <div className="flex h-20 items-center gap-3 border-b border-slate-100 px-5">
-          <img src={logo} alt="Unique EdTech" width={48} height={48} className="h-12 w-12 rounded-xl border border-slate-100 object-contain p-1" />
-          <div><p className="font-bold">Unique CMS</p><p className="text-xs text-slate-500">School management</p></div>
+    <div className="min-h-screen bg-slate-50 text-slate-900">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-72 flex-col border-r border-white/10 bg-[linear-gradient(180deg,#171536_0%,#111126_100%)] text-slate-100 shadow-2xl shadow-slate-950/10 md:flex">
+        <div className="border-b border-white/10 px-5 pb-5 pt-6">
+          <div className="flex items-center gap-3">
+            <img src={logo} alt="Unique EdTech" width={48} height={48} className="h-12 w-12 rounded-2xl border border-white/15 bg-white object-contain p-1.5 shadow-lg shadow-black/20" />
+            <div className="min-w-0">
+              <p className="truncate font-display text-base font-bold tracking-tight text-white">Unique CMS</p>
+              <p className="mt-0.5 text-xs text-slate-400">School management</p>
+            </div>
+          </div>
+          <div className="mt-5 flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2.5">
+            <span className="text-[11px] font-semibold uppercase tracking-[.15em] text-slate-400">Workspace</span>
+            <span className="rounded-full bg-emerald-400/10 px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-emerald-300">Admin</span>
+          </div>
         </div>
-        <nav className="flex-1 space-y-1 p-3">
-          <NavButton active={view === "dashboard"} icon={<LayoutDashboard />} label="Dashboard" onClick={() => setView("dashboard")} />
-          <NavButton active={view === "homepage"} icon={<ImageIcon />} label="Homepage Sections" onClick={() => setView("homepage")} />
-          <NavButton active={view === "pages"} icon={<Menu />} label="Manage Pages" onClick={() => setView("pages")} />
-          <NavButton active={view === "media"} icon={<ImageIcon />} label="Media Library" onClick={() => setView("media")} />
-          <NavButton active={view === "announcements"} icon={<Megaphone />} label="Announcements" onClick={() => setView("announcements")} />
-          <NavButton active={view === "enquiries"} icon={<Inbox />} label="Forms & Enquiries" onClick={() => setView("enquiries")} />
-          <NavButton active={view === "settings"} icon={<Settings />} label="Website Settings" onClick={() => setView("settings")} />
+        <nav aria-label="Admin sections" className="flex-1 space-y-6 overflow-y-auto px-3 py-5">
+          <div>
+            <p className="mb-2 px-3 text-[10px] font-bold uppercase tracking-[.18em] text-slate-500">Overview</p>
+            <NavButton active={view === "dashboard"} icon={<LayoutDashboard />} label="Dashboard" onClick={() => setView("dashboard")} />
+          </div>
+          <div>
+            <p className="mb-2 px-3 text-[10px] font-bold uppercase tracking-[.18em] text-slate-500">Website content</p>
+            <div className="space-y-1">
+              <NavButton active={view === "homepage"} icon={<Home />} label="Homepage" onClick={() => setView("homepage")} />
+              <NavButton active={view === "pages"} icon={<FileText />} label="Manage Pages" onClick={() => setView("pages")} />
+              <NavButton active={view === "media"} icon={<ImageIcon />} label="Media Library" onClick={() => setView("media")} />
+            </div>
+          </div>
+          <div>
+            <p className="mb-2 px-3 text-[10px] font-bold uppercase tracking-[.18em] text-slate-500">Communications</p>
+            <div className="space-y-1">
+              <NavButton active={view === "announcements"} icon={<Megaphone />} label="Announcements" onClick={() => setView("announcements")} />
+              <NavButton active={view === "enquiries"} icon={<Inbox />} label="Forms & Enquiries" onClick={() => setView("enquiries")} />
+            </div>
+          </div>
+          <div>
+            <p className="mb-2 px-3 text-[10px] font-bold uppercase tracking-[.18em] text-slate-500">Configuration</p>
+            <NavButton active={view === "settings"} icon={<Settings />} label="Website Settings" onClick={() => setView("settings")} />
+          </div>
         </nav>
-        <button onClick={logout} className="m-3 flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-semibold text-red-700 hover:bg-red-50"><LogOut className="size-5" /> Logout</button>
+        <div className="border-t border-white/10 p-3">
+          <div className="flex items-center gap-3 rounded-xl px-2 py-3">
+            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-violet-400/15 text-sm font-bold text-violet-200">
+              {user.name.split(/\s+/).slice(0, 2).map((part) => part[0] ?? "").join("").toUpperCase()}
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-semibold text-white">{user.name}</p>
+              <p className="truncate text-xs text-slate-400">{user.email}</p>
+            </div>
+          </div>
+          <button type="button" onClick={logout} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-300 transition-colors hover:bg-rose-400/10 hover:text-rose-200"><LogOut className="size-4" /> Sign out</button>
+        </div>
       </aside>
-      <main className="md:ml-64">
-        <header className="flex h-20 items-center justify-between border-b border-slate-200 bg-white px-5 md:px-8">
+      <main className="md:ml-72">
+        <header className="sticky top-0 z-30 flex h-20 items-center justify-between border-b border-slate-200/80 bg-white/95 px-5 shadow-sm shadow-slate-900/[0.02] backdrop-blur-md md:px-8">
           <div><p className="text-xs font-bold uppercase tracking-wider text-slate-400">Content management</p><h1 className="text-xl font-bold">{view === "dashboard" ? "Dashboard" : view === "homepage" ? "Homepage Sections" : view === "pages" ? "Manage Pages" : view === "media" ? "Media Library" : view === "announcements" ? "Announcements" : view === "enquiries" ? "Forms & Enquiries" : "Website Settings"}</h1></div>
           <div className="flex items-center gap-2">
             <select aria-label="Admin section" value={view} onChange={(event) => setView(event.target.value)} className="h-10 max-w-36 rounded-lg border border-slate-300 bg-white px-2 text-xs font-semibold md:hidden">
@@ -112,7 +150,22 @@ function AdminApp() {
 }
 
 function NavButton({ active, icon, label, onClick }: { active: boolean; icon: ReactNode; label: string; onClick: () => void }) {
-  return <button onClick={onClick} className={`flex w-full items-center gap-3 rounded-lg px-3 py-3 text-sm font-semibold ${active ? "bg-[#21156a] text-white" : "text-slate-600 hover:bg-slate-50"}`}><span className="[&>svg]:size-5">{icon}</span>{label}</button>;
+  return (
+    <button
+      type="button"
+      aria-current={active ? "page" : undefined}
+      onClick={onClick}
+      className={`group flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left text-sm font-semibold transition-all duration-200 ${
+        active
+          ? "border-violet-300/15 bg-[linear-gradient(110deg,rgba(139,92,246,.28),rgba(99,102,241,.14))] text-white shadow-lg shadow-black/10"
+          : "border-transparent text-slate-400 hover:border-white/[0.06] hover:bg-white/[0.06] hover:text-slate-100"
+      }`}
+    >
+      <span className={`grid size-8 shrink-0 place-items-center rounded-lg transition-colors [&>svg]:size-[18px] ${active ? "bg-violet-300/15 text-violet-200" : "bg-white/[0.04] text-slate-500 group-hover:text-slate-200"}`}>{icon}</span>
+      <span className="flex-1">{label}</span>
+      {active && <span className="size-1.5 rounded-full bg-violet-300 shadow-[0_0_10px_rgba(196,181,253,.8)]" />}
+    </button>
+  );
 }
 
 function Login({ onLogin }: { onLogin: (user: AdminUser) => void }) {
