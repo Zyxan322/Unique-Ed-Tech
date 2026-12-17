@@ -91,7 +91,7 @@ export const defaultSiteSettings: JsonObject = {
       { label: "YouTube", href: "https://www.youtube.com/@DMChapter" },
       { label: "WhatsApp", href: "https://wa.me/923004140855" },
       { label: "Facebook", href: "https://www.facebook.com/dmchapter" },
-      { label: "Instagram", href: "https://www.instagram.com/unqiueedtech/" },
+      { label: "Instagram", href: "https://www.instagram.com/uniqueschoolsystemdmchapter/" },
     ],
   },
   popup: {

@@ -6,7 +6,7 @@ import { HomepageSections } from "@/components/homepage-sections";
 import { SplitCharHeading } from "@/components/section-reveal";
 import { Button } from "@/components/ui/button";
 import heroPoster from "@/assets/hero-poster.webp";
-import heroVideo from "@/assets/hero-video.mp4?url";
+import heroVideo from "@/assets/hero-video-optimized.mp4?url";
 import { useCmsPage } from "@/lib/use-cms-page";
 import { HomepagePromotions } from "@/components/homepage-promotions";
 import { ItCoursesPopup } from "@/components/it-courses-popup";
@@ -30,6 +30,10 @@ function HomePage() {
   const cms = useCmsPage("home");
   const siteSettings = useCmsSettings();
   const socialLinks = siteSettings.footer?.socialLinks ?? [];
+  const configuredInstagramUrl = socialLinks[3]?.href;
+  const instagramUrl = configuredInstagramUrl && configuredInstagramUrl !== "https://www.instagram.com/unqiueedtech/"
+    ? configuredInstagramUrl
+    : "https://www.instagram.com/uniqueschoolsystemdmchapter/";
   const contactSettings = siteSettings.contact ?? {};
   const hero = cms?.published?.["hero"] as
     | { enabled?: boolean; eyebrow?: string; heading?: string; subtitle?: string; description?: string; ctaText?: string; ctaHref?: string; secondaryCtaText?: string; secondaryCtaHref?: string; backgroundImage?: string; videoEnabled?: boolean; highlights?: string[] }
@@ -61,14 +65,24 @@ function HomePage() {
     const heroEl = heroRef.current;
     const videoEl = videoRef.current;
     if (!heroEl || !videoEl || hero?.videoEnabled === false) return;
-    if (window.matchMedia("(max-width: 767px)").matches) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     if ("connection" in navigator) {
       const connection = (navigator as Navigator & {
-        connection?: { saveData?: boolean; effectiveType?: string };
+        connection?: { saveData?: boolean };
       }).connection;
-      if (connection?.saveData || (connection?.effectiveType && connection.effectiveType !== "4g")) return;
+      if (connection?.saveData) return;
     }
+
+    const playVideo = () => {
+      if (!videoEl.src) {
+        videoEl.src = heroVideo;
+        videoEl.load();
+      }
+      void videoEl.play().catch((error: unknown) => {
+        if (error instanceof DOMException && ["AbortError", "NotAllowedError"].includes(error.name)) return;
+        console.error("Could not play the homepage hero video", error);
+      });
+    };
 
     let startTimer = 0;
     const observer = new IntersectionObserver(
@@ -78,15 +92,10 @@ function HomePage() {
           if (!videoEl.src && !startTimer) {
             startTimer = window.setTimeout(() => {
               startTimer = 0;
-              videoEl.src = heroVideo;
-              videoEl.play().catch(() => {
-                // Autoplay policy fallback handled gracefully
-              });
+              playVideo();
             }, 1800);
           } else if (videoEl.src) {
-            videoEl.play().catch(() => {
-              // Autoplay policy fallback handled gracefully
-            });
+            playVideo();
           }
         } else {
           window.clearTimeout(startTimer);
@@ -132,20 +141,22 @@ function HomePage() {
       <div className="absolute inset-0 bg-[linear-gradient(90deg,oklch(0.2_0.06_285/.85)_0%,oklch(0.2_0.06_285/.52)_45%,oklch(0.2_0.06_285/.35)_100%)] pointer-events-none" />
 
       {/* Hero Content */}
-      <div className="hero-layer-fg relative mx-auto flex h-full max-w-7xl flex-col items-start justify-center px-6 pt-20 md:flex-row md:items-center max-md:h-auto max-md:min-h-[100svh] max-md:pb-8 max-md:pt-24">
-        <div className="relative w-full max-w-3xl pr-0 md:pr-24">
-          <p className="reveal-up mb-5 text-xs font-bold uppercase tracking-[.22em] text-brand-gold">{hero?.eyebrow || "Unique EdTech · DM Chapter G, Magnolia"}</p>
-          <p className="reveal-up mb-4 text-sm font-semibold uppercase tracking-[.18em] text-primary-foreground/80" style={{ animationDelay: "80ms" }}>{hero?.subtitle || "Where Learning Becomes Limitless"}</p>
-          <SplitCharHeading text={hero?.heading || "Welcome to Unique EdTech."} className="text-4xl font-extrabold leading-[1.06] sm:text-5xl md:text-7xl lg:text-[82px]" baseDelay={120} />
-          <p className="reveal-up mt-7 max-w-2xl text-base leading-7 text-primary-foreground/90 md:text-lg" style={{ animationDelay: "230ms" }}>
-            {hero?.description || "A premier campus where academic excellence, future-ready technology, STEM, and character development flourish together."}
-          </p>
-          <div className="reveal-up mt-9 flex flex-col gap-3 sm:flex-row" style={{ animationDelay: "310ms" }}>
-            <Button asChild variant="hero" size="xl"><AppLink href={hero?.ctaHref || "/academics"}>{hero?.ctaText || "Explore academics"} <ArrowRight /></AppLink></Button>
-            <Button asChild variant="heroOutline" size="xl"><AppLink href={hero?.secondaryCtaHref || "/admissions/apply"}>{hero?.secondaryCtaText || "Apply now"} <ArrowRight /></AppLink></Button>
-          </div>
-          <div className="hero-layer-float mt-7 flex flex-wrap gap-3">
-            {(hero?.highlights?.length ? hero.highlights : ["Future-Ready Learning", "STEM + Technology"]).map((highlight, index) => <span key={`${highlight}-${index}`} className="rounded-lg border border-white bg-white px-4 py-3 text-xs font-semibold text-primary shadow-md">{highlight}</span>)}
+      <div className="hero-layer-fg relative mx-auto flex h-full max-w-7xl flex-col items-start justify-center px-6 pt-20 md:flex-row md:items-center md:justify-start max-md:h-auto max-md:min-h-[100svh] max-md:pb-8 max-md:pt-24">
+        <div className="relative w-full">
+          <div className="w-full max-w-3xl pr-0 md:pr-24">
+            <p className="reveal-up mb-5 text-xs font-bold uppercase tracking-[.22em] text-brand-gold">{hero?.eyebrow || "Unique EdTech · DM Chapter G, Magnolia"}</p>
+            <p className="reveal-up mb-4 text-sm font-semibold uppercase tracking-[.18em] text-primary-foreground/80" style={{ animationDelay: "80ms" }}>{hero?.subtitle || "Where Learning Becomes Limitless"}</p>
+            <SplitCharHeading text={hero?.heading || "Welcome to Unique EdTech."} className="text-4xl font-extrabold leading-[1.06] sm:text-5xl md:text-7xl lg:text-[82px]" baseDelay={120} />
+            <p className="reveal-up mt-7 max-w-2xl text-base leading-7 text-primary-foreground/90 md:text-lg" style={{ animationDelay: "230ms" }}>
+              {hero?.description || "A premier campus where academic excellence, future-ready technology, STEM, and character development flourish together."}
+            </p>
+            <div className="reveal-up mt-9 flex flex-col gap-3 sm:flex-row" style={{ animationDelay: "310ms" }}>
+              <Button asChild variant="hero" size="xl"><AppLink href={hero?.ctaHref || "/academics"}>{hero?.ctaText || "Explore academics"} <ArrowRight /></AppLink></Button>
+              <Button asChild variant="heroOutline" size="xl"><AppLink href={hero?.secondaryCtaHref || "/admissions/apply"}>{hero?.secondaryCtaText || "Apply now"} <ArrowRight /></AppLink></Button>
+            </div>
+            <div className="hero-layer-float mt-7 flex flex-wrap gap-3">
+              {(hero?.highlights?.length ? hero.highlights : ["Future-Ready Learning", "STEM + Technology"]).map((highlight, index) => <span key={`${highlight}-${index}`} className="rounded-lg border border-white bg-white px-4 py-3 text-xs font-semibold text-primary shadow-md">{highlight}</span>)}
+            </div>
           </div>
           <div className="relative z-20 mt-5 flex w-full flex-row items-center gap-2 md:absolute md:right-0 md:top-0 md:mt-0 md:w-auto md:flex-col md:gap-3" role="group" aria-label="Official social media and contact links">
             <a
@@ -185,7 +196,7 @@ function HomePage() {
               </svg>
             </a>
             <a
-              href={socialLinks[3]?.href || "https://www.instagram.com/unqiueedtech/"}
+              href={instagramUrl}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Unique EdTech on Instagram"

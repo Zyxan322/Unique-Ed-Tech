@@ -275,12 +275,6 @@
   }
 }
 
-@media (max-width: 1023px) {
-  .mx-auto.max-w-7xl {
-    padding-inline: 1rem;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .announcement-ticker-track {
     animation: none;
