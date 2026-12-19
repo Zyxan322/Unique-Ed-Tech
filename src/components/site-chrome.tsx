@@ -39,17 +39,15 @@ const nav: readonly NavItem[] = [
     ],
   },
   {
-    label: "Programs",
-    href: "/programs",
+    label: "News",
+    href: "/news",
     children: [
-      { label: "Information Technology", href: "/programs/information-technology" },
-      { label: "Computer Science", href: "/programs/computer-science" },
-      { label: "Coding", href: "/programs/coding" },
-      { label: "Robotics", href: "/programs/robotics" },
-      { label: "Artificial Intelligence", href: "/programs/artificial-intelligence" },
-      { label: "STEM", href: "/programs/stem" },
-      { label: "Digital Literacy", href: "/programs/digital-literacy" },
-      { label: "Creative Design", href: "/programs/creative-design" },
+      { label: "All School News", href: "/news" },
+      { label: "School Events", href: "/news?category=School+Events" },
+      { label: "Student Achievements", href: "/news?category=Student+Achievements" },
+      { label: "Academic Competitions", href: "/news?category=Academic+Competitions" },
+      { label: "Sports Activities", href: "/news?category=Sports+Activities" },
+      { label: "Important Notices", href: "/news?category=Important+Notices" },
     ],
   },
   { label: "Campus", href: "/campus-life" },
@@ -227,7 +225,11 @@ export function SiteChrome({ children }: { children: ReactNode }) {
                   <div className="flex items-center">
                     <AppLink
                       href={item.href}
-                      className="nav-link whitespace-nowrap text-[11px] font-semibold text-white/75 transition-colors hover:text-brand-gold data-[status=active]:text-brand-gold 2xl:text-xs"
+                      className={
+                        item.label === "News"
+                          ? "nav-link whitespace-nowrap rounded-full bg-brand-gold/15 px-3 py-1 text-[11px] font-bold text-brand-gold ring-1 ring-brand-gold/45 transition-all hover:bg-brand-gold/25 hover:text-white data-[status=active]:bg-brand-gold data-[status=active]:text-[#171536] 2xl:text-xs"
+                          : "nav-link whitespace-nowrap text-[11px] font-semibold text-white/75 transition-colors hover:text-brand-gold data-[status=active]:text-brand-gold 2xl:text-xs"
+                      }
                     >
                       {item.label}
                     </AppLink>
@@ -252,7 +254,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
                         Explore {item.label}
                         <ArrowRight className="size-3.5" />
                       </AppLink>
-                      <ul className={item.label === "Academics" || item.label === "Programs" ? "nav-dropdown-grid" : ""}>
+                      <ul className={item.label === "Academics" || item.label === "News" ? "nav-dropdown-grid" : ""}>
                         {item.children.map((child) => (
                           <li key={child.href}>
                             <AppLink href={child.href} className="nav-dropdown-link">

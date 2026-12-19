@@ -206,6 +206,58 @@ export async function handleCmsApi(request: Request): Promise<Response> {
     return json(result.rows);
   }
 
+  if (path === "/public/news" && method === "GET") {
+    const category = url.searchParams.get("category")?.trim();
+    const q = url.searchParams.get("q")?.trim();
+    const conditions = ["status = 'published'"];
+    const params: unknown[] = [];
+    if (category && category !== "All") {
+      params.push(category);
+      conditions.push(`category = $${params.length}`);
+    }
+    if (q) {
+      params.push(`%${q}%`);
+      conditions.push(`(title ILIKE $${params.length} OR excerpt ILIKE $${params.length} OR content ILIKE $${params.length})`);
+    }
+    const result = await query(
+      `SELECT id, slug, title, excerpt, content, category, cover_image, images, published_at, featured, sort_order
+         FROM news_articles
+        WHERE ${conditions.join(" AND ")}
+        ORDER BY featured DESC, sort_order ASC, published_at DESC
+        LIMIT 100`,
+      params,
+    );
+    return json(result.rows);
+  }
+
+  if (path.startsWith("/public/news/") && method === "GET") {
+    const slug = decodeURIComponent(path.replace("/public/news/", "")).trim();
+    const result = await query(
+      `SELECT id, slug, title, excerpt, content, category, cover_image, images, published_at, featured
+         FROM news_articles
+        WHERE slug = $1 AND status = 'published'
+        LIMIT 1`,
+      [slug],
+    );
+    if (!result.rows[0]) return error("News article not found", 404);
+    return json(result.rows[0]);
+  }
+
+  if (path === "/public/gallery" && method === "GET") {
+    const category = url.searchParams.get("category")?.trim();
+    const params: unknown[] = [];
+    const where = category && category !== "All" ? (params.push(category), "WHERE status = 'published' AND category = $1") : "WHERE status = 'published'";
+    const result = await query(
+      `SELECT id, title, description, category, image_url, alt_text, sort_order, created_at
+         FROM gallery_items
+        ${where}
+        ORDER BY sort_order ASC, created_at DESC
+        LIMIT 300`,
+      params,
+    );
+    return json(result.rows);
+  }
+
   if (path === "/enquiries" && method === "POST") {
     if (!allowSubmission(request)) return error("Too many submissions. Please try again later.", 429);
     const submission = validateSubmission(await readJson(request));
@@ -848,6 +900,179 @@ export async function handleCmsApi(request: Request): Promise<Response> {
       [String(body.key).slice(0, 100), JSON.stringify(value)],
     );
     await query("INSERT INTO activity_logs (user_id, action, entity_type, entity_id) VALUES ($1, $2, 'setting', $3)", [admin.id, body.publish ? "cms.settings.publish" : "cms.settings.save_draft", body.key]);
+    return json({ ok: true });
+  }
+
+  if (path === "/news" && method === "GET") {
+    const result = await query(
+      `SELECT id, slug, title, excerpt, content, category, cover_image, images, published_at, status, featured, sort_order, created_at, updated_at
+         FROM news_articles
+        ORDER BY sort_order ASC, published_at DESC, created_at DESC`,
+    );
+    return json(result.rows);
+  }
+
+  if (path === "/news" && method === "POST") {
+    const body = (await readJson(request)) as Record<string, unknown> | null;
+    const title = String(body?.["title"] ?? "").trim();
+    if (!title) return error("News title is required.");
+    const baseSlug = String(body?.["slug"] ?? title)
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "")
+      .slice(0, 80) || `news-${Date.now()}`;
+    const existing = await query("SELECT id FROM news_articles WHERE slug = $1", [baseSlug]);
+    const slug = existing.rows.length > 0 ? `${baseSlug}-${Date.now().toString(36)}` : baseSlug;
+    const result = await query(
+      `INSERT INTO news_articles (slug, title, excerpt, content, category, cover_image, images, published_at, status, featured, sort_order)
+       VALUES ($1, $2, $3, $4, $5, $6, $7::jsonb, COALESCE($8::timestamptz, NOW()), $9, $10, $11)
+       RETURNING *`,
+      [
+        slug,
+        title.slice(0, 200),
+        String(body?.["excerpt"] ?? "").trim().slice(0, 600),
+        String(body?.["content"] ?? "").trim(),
+        String(body?.["category"] ?? "School News").trim().slice(0, 80),
+        String(body?.["cover_image"] ?? "").trim(),
+        JSON.stringify(Array.isArray(body?.["images"]) ? body["images"] : []),
+        body?.["published_at"] ? String(body["published_at"]) : null,
+        body?.["status"] === "published" ? "published" : "draft",
+        Boolean(body?.["featured"]),
+        Number.isFinite(Number(body?.["sort_order"])) ? Number(body?.["sort_order"]) : 0,
+      ],
+    );
+    await query("INSERT INTO activity_logs (user_id, action, entity_type, entity_id) VALUES ($1, 'cms.news.create', 'news', $2)", [admin.id, result.rows[0]?.["id"]]);
+    return json(result.rows[0], 201);
+  }
+
+  if (path.startsWith("/news/") && method === "PATCH") {
+    const newsId = path.replace("/news/", "");
+    const body = (await readJson(request)) as Record<string, unknown> | null;
+    if (!body) return error("Invalid news payload.");
+    const updated = await query(
+      `UPDATE news_articles
+          SET title = COALESCE($1, title),
+              excerpt = COALESCE($2, excerpt),
+              content = COALESCE($3, content),
+              category = COALESCE($4, category),
+              cover_image = COALESCE($5, cover_image),
+              images = COALESCE($6::jsonb, images),
+              published_at = COALESCE($7::timestamptz, published_at),
+              status = COALESCE($8, status),
+              featured = COALESCE($9, featured),
+              sort_order = COALESCE($10, sort_order),
+              updated_at = NOW()
+        WHERE id = $11
+        RETURNING *`,
+      [
+        body["title"] !== undefined ? String(body["title"]).trim().slice(0, 200) : null,
+        body["excerpt"] !== undefined ? String(body["excerpt"]).trim().slice(0, 600) : null,
+        body["content"] !== undefined ? String(body["content"]).trim() : null,
+        body["category"] !== undefined ? String(body["category"]).trim().slice(0, 80) : null,
+        body["cover_image"] !== undefined ? String(body["cover_image"]).trim() : null,
+        body["images"] !== undefined ? JSON.stringify(Array.isArray(body["images"]) ? body["images"] : []) : null,
+        body["published_at"] ? String(body["published_at"]) : null,
+        body["status"] === "published" || body["status"] === "draft" ? body["status"] : null,
+        body["featured"] !== undefined ? Boolean(body["featured"]) : null,
+        body["sort_order"] !== undefined && Number.isFinite(Number(body["sort_order"])) ? Number(body["sort_order"]) : null,
+        newsId,
+      ],
+    );
+    if (!updated.rows[0]) return error("News article not found", 404);
+    await query("INSERT INTO activity_logs (user_id, action, entity_type, entity_id) VALUES ($1, 'cms.news.update', 'news', $2)", [admin.id, newsId]);
+    return json(updated.rows[0]);
+  }
+
+  if (path.startsWith("/news/") && method === "DELETE") {
+    const newsId = path.replace("/news/", "");
+    await query("DELETE FROM news_articles WHERE id = $1", [newsId]);
+    await query("INSERT INTO activity_logs (user_id, action, entity_type, entity_id) VALUES ($1, 'cms.news.delete', 'news', $2)", [admin.id, newsId]);
+    return json({ ok: true });
+  }
+
+  if (path === "/gallery" && method === "GET") {
+    const result = await query(
+      `SELECT id, title, description, category, image_url, alt_text, status, sort_order, created_at, updated_at
+         FROM gallery_items
+        ORDER BY sort_order ASC, created_at DESC`,
+    );
+    return json(result.rows);
+  }
+
+  if (path === "/gallery" && method === "POST") {
+    const body = (await readJson(request)) as Record<string, unknown> | Array<Record<string, unknown>> | null;
+    const items = Array.isArray(body) ? body : body ? [body] : [];
+    if (items.length === 0) return error("At least one gallery item is required.");
+    const inserted = [];
+    for (const item of items) {
+      const imageUrl = String(item["image_url"] ?? "").trim();
+      if (!imageUrl) continue;
+      const res = await query(
+        `INSERT INTO gallery_items (title, description, category, image_url, alt_text, status, sort_order)
+         VALUES ($1, $2, $3, $4, $5, $6, $7)
+         RETURNING *`,
+        [
+          String(item["title"] ?? "").trim().slice(0, 160),
+          String(item["description"] ?? "").trim().slice(0, 500),
+          String(item["category"] ?? "School Events").trim().slice(0, 80),
+          imageUrl,
+          String(item["alt_text"] ?? item["title"] ?? "School gallery image").trim().slice(0, 200),
+          item["status"] === "hidden" ? "hidden" : "published",
+          Number.isFinite(Number(item["sort_order"])) ? Number(item["sort_order"]) : 0,
+        ],
+      );
+      if (res.rows[0]) inserted.push(res.rows[0]);
+    }
+    if (inserted.length === 0) return error("Valid image_url is required.");
+    await query("INSERT INTO activity_logs (user_id, action, entity_type, entity_id) VALUES ($1, 'cms.gallery.create', 'gallery', $2)", [admin.id, inserted[0]?.["id"]]);
+    return json(Array.isArray(body) ? inserted : inserted[0], 201);
+  }
+
+  if (path === "/gallery/reorder" && method === "POST") {
+    const body = (await readJson(request)) as { ids?: string[] } | null;
+    const ids = Array.isArray(body?.ids) ? body.ids : [];
+    for (let i = 0; i < ids.length; i += 1) {
+      await query("UPDATE gallery_items SET sort_order = $1, updated_at = NOW() WHERE id = $2", [i, ids[i]]);
+    }
+    return json({ ok: true });
+  }
+
+  if (path.startsWith("/gallery/") && method === "PATCH") {
+    const itemId = path.replace("/gallery/", "");
+    const body = (await readJson(request)) as Record<string, unknown> | null;
+    if (!body) return error("Invalid gallery payload.");
+    const updated = await query(
+      `UPDATE gallery_items
+          SET title = COALESCE($1, title),
+              description = COALESCE($2, description),
+              category = COALESCE($3, category),
+              image_url = COALESCE($4, image_url),
+              alt_text = COALESCE($5, alt_text),
+              status = COALESCE($6, status),
+              sort_order = COALESCE($7, sort_order),
+              updated_at = NOW()
+        WHERE id = $8
+        RETURNING *`,
+      [
+        body["title"] !== undefined ? String(body["title"]).trim().slice(0, 160) : null,
+        body["description"] !== undefined ? String(body["description"]).trim().slice(0, 500) : null,
+        body["category"] !== undefined ? String(body["category"]).trim().slice(0, 80) : null,
+        body["image_url"] !== undefined ? String(body["image_url"]).trim() : null,
+        body["alt_text"] !== undefined ? String(body["alt_text"]).trim().slice(0, 200) : null,
+        body["status"] === "published" || body["status"] === "hidden" ? body["status"] : null,
+        body["sort_order"] !== undefined && Number.isFinite(Number(body["sort_order"])) ? Number(body["sort_order"]) : null,
+        itemId,
+      ],
+    );
+    if (!updated.rows[0]) return error("Gallery item not found", 404);
+    await query("INSERT INTO activity_logs (user_id, action, entity_type, entity_id) VALUES ($1, 'cms.gallery.update', 'gallery', $2)", [admin.id, itemId]);
+    return json(updated.rows[0]);
+  }
+
+  if (path.startsWith("/gallery/") && method === "DELETE") {
+    const itemId = path.replace("/gallery/", "");
+    await query("DELETE FROM gallery_items WHERE id = $1", [itemId]);
+    await query("INSERT INTO activity_logs (user_id, action, entity_type, entity_id) VALUES ($1, 'cms.gallery.delete', 'gallery', $2)", [admin.id, itemId]);
     return json({ ok: true });
   }
 

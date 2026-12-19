@@ -5,12 +5,15 @@ import {
   ArrowUp,
   FileText,
   Home,
+  Images,
   Image as ImageIcon,
   Inbox,
   LayoutDashboard,
   LogOut,
   Megaphone,
   Menu,
+  Newspaper,
+  PanelTop,
   RotateCcw,
   UserRound,
   Save,
@@ -20,6 +23,9 @@ import {
 } from "lucide-react";
 import logo from "@/assets/logo-256.webp";
 import { AdminJsonEditor, type JsonValue, type MediaOption } from "@/components/admin-json-editor";
+import { NewsManager } from "@/components/admin/news-manager";
+import { GalleryManager } from "@/components/admin/gallery-manager";
+import { PopupManager } from "@/components/admin/popup-manager";
 
 type AdminUser = { id: string; email: string; name: string; role: string };
 type CmsSection = { id: string; key: string; label: string; type: string; draft: JsonValue; published: JsonValue };
@@ -102,6 +108,9 @@ function AdminApp() {
             <p className="mb-2 px-3 text-[10px] font-bold uppercase tracking-[.18em] text-slate-500">Website content</p>
             <div className="space-y-1">
               <NavButton active={view === "homepage"} icon={<Home />} label="Homepage" onClick={() => setView("homepage")} />
+              <NavButton active={view === "news"} icon={<Newspaper />} label="School News" onClick={() => setView("news")} />
+              <NavButton active={view === "gallery"} icon={<Images />} label="Gallery" onClick={() => setView("gallery")} />
+              <NavButton active={view === "popup"} icon={<PanelTop />} label="Homepage Popup" onClick={() => setView("popup")} />
               <NavButton active={view === "pages"} icon={<FileText />} label="Manage Pages" onClick={() => setView("pages")} />
               <NavButton active={view === "media"} icon={<ImageIcon />} label="Media Library" onClick={() => setView("media")} />
             </div>
@@ -157,6 +166,9 @@ function AdminApp() {
           {view === "homepage" && <HomepageEditor />}
           {view === "pages" && <PagesEditor />}
           {view === "media" && <MediaLibrary />}
+          {view === "news" && <NewsManager />}
+          {view === "gallery" && <GalleryManager />}
+          {view === "popup" && <PopupManager />}
           {view === "announcements" && <AnnouncementsPanel />}
           {view === "enquiries" && <EnquiriesPanel />}
           {view === "settings" && <SettingsPanel />}

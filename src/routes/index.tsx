@@ -41,7 +41,6 @@ function HomePage() {
   const heroRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
 
-  // Let the poster paint, then load the smaller looping video.
   useEffect(() => {
     const heroEl = heroRef.current;
     const videoEl = videoRef.current;
@@ -52,37 +51,22 @@ function HomePage() {
         videoEl.src = heroVideo;
         videoEl.load();
       }
+      if (!videoEl.paused) return;
       void videoEl.play().catch((error: unknown) => {
         if (error instanceof DOMException && ["AbortError", "NotAllowedError"].includes(error.name)) return;
         console.error("Could not play the homepage hero video", error);
       });
     };
 
-    let startTimer = 0;
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (!entry) return;
-        if (entry.isIntersecting) {
-          if (!videoEl.src && !startTimer) {
-            startTimer = window.setTimeout(() => {
-              startTimer = 0;
-              playVideo();
-            }, 450);
-          } else if (videoEl.src) {
-            playVideo();
-          }
-        } else {
-          window.clearTimeout(startTimer);
-          startTimer = 0;
-          videoEl.pause();
-        }
+        if (entry?.isIntersecting) playVideo();
       },
       { threshold: 0.05 },
     );
 
     observer.observe(heroEl);
     return () => {
-      window.clearTimeout(startTimer);
       observer.disconnect();
     };
   }, [hero?.videoEnabled]);
@@ -183,9 +167,9 @@ function HomePage() {
               href={`mailto:${contactSettings.email || "uniquedmchapter@gmail.com"}`}
               aria-label="Email Unique EdTech"
               title={`Email — ${contactSettings.email || "uniquedmchapter@gmail.com"}`}
-              className="grid size-10 place-items-center rounded-full bg-[#ea4335] text-white shadow-md transition-transform duration-300 hover:-translate-y-1 hover:scale-110"
+              className="grid size-10 place-items-center rounded-full bg-white text-black shadow-md transition-transform duration-300 hover:-translate-y-1 hover:scale-110"
             >
-              <svg viewBox="0 0 24 24" className="size-4 fill-none stroke-white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <svg viewBox="0 0 24 24" className="size-4 fill-none stroke-black" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <rect width="20" height="16" x="2" y="4" rx="2" />
                 <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
               </svg>
