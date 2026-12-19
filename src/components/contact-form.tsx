@@ -6,8 +6,10 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { SectionReveal } from "@/components/section-reveal";
 import { useCmsSettings } from "@/lib/use-cms-settings";
+import { grades, programs } from "@/lib/site-data";
 
-const empty = { name: "", phone: "", email: "", subject: "", message: "" };
+const titleCase = (s: string) => s.replaceAll("-", " ").replace(/\b\w/g, (c) => c.toUpperCase());
+const empty = { name: "", phone: "", email: "", program: "", subject: "", message: "" };
 
 export function ContactForm() {
   const settings = useCmsSettings().contact ?? {};
@@ -31,6 +33,7 @@ export function ContactForm() {
       `*Name:* ${form.name}`,
       `*Phone:* ${form.phone}`,
       `*Email:* ${form.email || "—"}`,
+      `*Academic / Program:* ${form.program || "—"}`,
       `*Subject:* ${form.subject || "—"}`,
       "",
       `*Message:* ${form.message}`,
@@ -81,7 +84,30 @@ export function ContactForm() {
             <F id="c-name" label="Full name" required value={form.name} onChange={set("name")} />
             <F id="c-phone" label="Phone number" type="tel" required value={form.phone} onChange={set("phone")} />
             <F id="c-email" label="Email (optional)" type="email" value={form.email} onChange={set("email")} />
-            <F id="c-subject" label="Subject" value={form.subject} onChange={set("subject")} />
+            <div>
+              <Label htmlFor="c-program" className="mb-2 block">Academics / Program (optional)</Label>
+              <select
+                id="c-program"
+                value={form.program}
+                onChange={set("program")}
+                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              >
+                <option value="">Select class or program</option>
+                <optgroup label="Academics">
+                  {grades.map((g) => (
+                    <option key={g} value={titleCase(g)}>{titleCase(g)}</option>
+                  ))}
+                </optgroup>
+                <optgroup label="Technology programs">
+                  {programs.map((p) => (
+                    <option key={p} value={titleCase(p)}>{titleCase(p)}</option>
+                  ))}
+                </optgroup>
+              </select>
+            </div>
+            <div className="sm:col-span-2">
+              <F id="c-subject" label="Subject" value={form.subject} onChange={set("subject")} />
+            </div>
             <div className="sm:col-span-2">
               <Label htmlFor="c-message" className="mb-2 block">Message <span className="text-brand-red">*</span></Label>
               <Textarea id="c-message" rows={5} required value={form.message} onChange={set("message")} placeholder="How can we help you?" />
