@@ -73,7 +73,10 @@ export function SiteChrome({ children }: { children: ReactNode }) {
   const siteSettings = useCmsSettings();
   const header = siteSettings.header ?? {};
   const footer = siteSettings.footer ?? {};
-  const navigation = header.navigation ?? nav;
+  const newsNavItem = nav.find((item) => item.label === "News")!;
+  const navigation = (header.navigation ?? nav).map((item) =>
+    item.label === "Programs" || item.href === "/programs" ? newsNavItem : item,
+  );
   const logoUrl = header.logo || logo;
   const [open, setOpen] = useState(false);
   const [openMenu, setOpenMenu] = useState<string | null>(null);
