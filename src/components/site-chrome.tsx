@@ -78,6 +78,46 @@ const socialIcons = new Map([
   ["Instagram", Instagram],
 ]);
 
+function LogoImage({
+  src,
+  alt,
+  width,
+  height,
+  className,
+  fetchPriority,
+}: {
+  src?: string;
+  alt: string;
+  width: number;
+  height: number;
+  className: string;
+  fetchPriority?: "high" | "low" | "auto";
+}) {
+  const [resolvedSrc, setResolvedSrc] = useState(src || logo);
+
+  useEffect(() => {
+    setResolvedSrc(src || logo);
+  }, [src]);
+
+  return (
+    <img
+      src={resolvedSrc}
+      alt={alt}
+      width={width}
+      height={height}
+      decoding="async"
+      fetchPriority={fetchPriority}
+      className={className}
+      onError={(event) => {
+        if (resolvedSrc !== logo) {
+          setResolvedSrc(logo);
+          event.currentTarget.onerror = null;
+        }
+      }}
+    />
+  );
+}
+
 export function SiteChrome({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const siteSettings = useCmsSettings();
@@ -198,12 +238,11 @@ export function SiteChrome({ children }: { children: ReactNode }) {
             aria-label="Unique EdTech home"
             className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-2xl border border-white/15 bg-white p-1 shadow-sm transition-transform hover:scale-[1.03] focus-visible:outline-offset-4"
           >
-            <img
+            <LogoImage
               src={logoUrl}
               alt="Unique EdTech School System crest"
               width={58}
               height={58}
-              decoding="async"
               fetchPriority="high"
               className="h-full w-full object-contain"
             />
@@ -319,7 +358,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
           }}
         >
           <div className="flex items-center justify-between">
-            <img
+            <LogoImage
               src={logoUrl}
               alt="Unique EdTech School System crest"
               width={64}
@@ -417,7 +456,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
           <div className="footer-columns grid gap-x-10 gap-y-12 py-12 sm:grid-cols-2 lg:grid-cols-[1.35fr_repeat(3,1fr)]">
             <SectionReveal direction="scale">
               <div>
-                <div className="footer-logo-shell"><img src={logoUrl} alt="Unique EdTech crest" width={82} height={82} className="h-20 w-20 object-contain" /></div>
+                <div className="footer-logo-shell"><LogoImage src={logoUrl} alt="Unique EdTech crest" width={82} height={82} className="h-20 w-20 object-contain" /></div>
                 <h3 className="mt-6 font-display text-xl font-bold">{footer.schoolName || "Unique EdTech"}</h3>
                 <p className="footer-muted mt-2 max-w-xs whitespace-pre-line text-sm leading-6">{footer.schoolDescription || "School System · DM Chapter G, Magnolia\nLearning with purpose. Creating with confidence."}</p>
                 {footer.socialLinks && footer.socialLinks.length > 0 && (
