@@ -9,6 +9,9 @@ import {
   Menu,
   MessageCircle,
   Phone,
+  Facebook,
+  Instagram,
+  Youtube,
   X,
 } from "lucide-react";
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
@@ -16,7 +19,7 @@ import { AppLink } from "@/components/app-link";
 import { AuroraBackground } from "@/components/aurora-background";
 import { SectionReveal } from "@/components/section-reveal";
 import { Button } from "@/components/ui/button";
-import logo from "@/assets/logo-256.webp";
+import logo from "@/assets/UIES-Logo.png.webp";
 import { useCmsSettings } from "@/lib/use-cms-settings";
 
 type SubLink = { label: string; href: string };
@@ -67,6 +70,13 @@ const nav: readonly NavItem[] = [
   { label: "Resources", href: "/resources" },
   { label: "Contact", href: "/contact" },
 ];
+
+const socialIcons = new Map([
+  ["YouTube", Youtube],
+  ["WhatsApp", MessageCircle],
+  ["Facebook", Facebook],
+  ["Instagram", Instagram],
+]);
 
 export function SiteChrome({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
@@ -230,7 +240,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
                       href={item.href}
                       className={
                         item.label === "News"
-                          ? "nav-link whitespace-nowrap rounded-full bg-brand-gold/15 px-3 py-1 text-[11px] font-bold text-brand-gold ring-1 ring-brand-gold/45 transition-all hover:bg-brand-gold/25 hover:text-white data-[status=active]:bg-brand-gold data-[status=active]:text-[#171536] 2xl:text-xs"
+                          ? "nav-link whitespace-nowrap rounded-full bg-brand-gold/15 px-3 py-1 text-[11px] font-bold text-brand-gold ring-1 ring-brand-gold/45 transition-all hover:bg-brand-gold/25 hover:text-white data-[status=active]:bg-brand-gold data-[status=active]:text-[#17105F] 2xl:text-xs"
                           : "nav-link whitespace-nowrap text-[11px] font-semibold text-white/75 transition-colors hover:text-brand-gold data-[status=active]:text-brand-gold 2xl:text-xs"
                       }
                     >
@@ -388,35 +398,47 @@ export function SiteChrome({ children }: { children: ReactNode }) {
       )}
 
       <main className="overflow-x-clip">{children}</main>
-      <footer className="premium-footer text-primary-foreground">
+      <footer className="premium-footer">
         <div className="footer-cloud" aria-hidden />
-        <div className="relative mx-auto max-w-7xl px-6 py-16 md:py-24">
+        <div className="footer-glass relative mx-auto max-w-7xl px-6 py-10 md:px-12 md:py-14">
           <SectionReveal>
             <div className="footer-cta grid gap-8 px-7 py-10 md:grid-cols-[1fr_auto] md:items-end md:px-10">
               <div>
-                <p className="mb-3 text-xs font-bold uppercase tracking-[.2em] text-brand-gold">{footer.eyebrow || "Admissions · 2026"}</p>
+                <p className="footer-eyebrow mb-3 text-xs font-bold uppercase tracking-[.2em]">{footer.eyebrow || "Admissions · 2026"}</p>
                 <h2 className="max-w-3xl text-4xl font-extrabold md:text-6xl">{footer.heading || "Let's build a brighter future together."}</h2>
-                <p className="mt-5 max-w-2xl text-sm leading-6 text-primary-foreground/65">{footer.description || "Begin a learning journey shaped by academic purpose, technology, creativity and confidence."}</p>
+                <p className="footer-description mt-5 max-w-2xl text-sm leading-6">{footer.description || "Begin a learning journey shaped by academic purpose, technology, creativity and confidence."}</p>
               </div>
               <div className="flex flex-wrap gap-3">
                 <Button asChild variant="hero" size="xl"><AppLink href={footer.applyHref || "/admissions/apply"}>{footer.applyLabel || "Apply now"} <ArrowRight /></AppLink></Button>
-                <Button asChild variant="heroOutline" size="xl"><AppLink href={footer.contactHref || "/contact"}>{footer.contactLabel || "Contact us"} <ArrowRight /></AppLink></Button>
+                <Button asChild variant="premiumOutline" size="xl"><AppLink href={footer.contactHref || "/contact"}>{footer.contactLabel || "Contact us"} <ArrowRight /></AppLink></Button>
               </div>
             </div>
           </SectionReveal>
-          <div className="grid gap-12 py-16 sm:grid-cols-2 lg:grid-cols-[1.35fr_repeat(3,1fr)]">
+          <div className="footer-columns grid gap-x-10 gap-y-12 py-12 sm:grid-cols-2 lg:grid-cols-[1.35fr_repeat(3,1fr)]">
             <SectionReveal direction="scale">
               <div>
                 <div className="footer-logo-shell"><img src={logoUrl} alt="Unique EdTech crest" width={82} height={82} className="h-20 w-20 object-contain" /></div>
                 <h3 className="mt-6 font-display text-xl font-bold">{footer.schoolName || "Unique EdTech"}</h3>
-                <p className="mt-2 max-w-xs whitespace-pre-line text-sm leading-6 text-primary-foreground/55">{footer.schoolDescription || "School System · DM Chapter G, Magnolia\nLearning with purpose. Creating with confidence."}</p>
+                <p className="footer-muted mt-2 max-w-xs whitespace-pre-line text-sm leading-6">{footer.schoolDescription || "School System · DM Chapter G, Magnolia\nLearning with purpose. Creating with confidence."}</p>
+                {footer.socialLinks && footer.socialLinks.length > 0 && (
+                  <div className="mt-6 flex flex-wrap gap-3" aria-label="Social media">
+                    {footer.socialLinks.map((item) => {
+                      const Icon = socialIcons.get(item.label) ?? Globe;
+                      return (
+                        <a key={`${item.label}-${item.href}`} href={item.href} target="_blank" rel="noopener noreferrer" aria-label={item.label} className="footer-social">
+                          <Icon aria-hidden="true" />
+                        </a>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             </SectionReveal>
             {(footer.linkGroups ?? []).map((group, index) => (
               <SectionReveal key={group.heading} delay={(index + 1) * 90}>
                 <div>
-                  <h3 className="mb-6 text-xs font-bold uppercase tracking-[.18em] text-brand-gold">{group.heading}</h3>
-                  <ul className="space-y-3 text-sm text-primary-foreground/55">
+                  <h3 className="footer-group-heading mb-6 text-xs font-bold uppercase tracking-[.18em]">{group.heading}</h3>
+                  <ul className="footer-muted space-y-3 text-sm">
                     {group.links.map((item) => <li key={`${item.label}-${item.href}`}><AppLink href={item.href} className="footer-link">{item.label}<ArrowRight className="size-3" /></AppLink></li>)}
                   </ul>
                 </div>
@@ -430,10 +452,10 @@ export function SiteChrome({ children }: { children: ReactNode }) {
               <a href={`mailto:${footer.email || "uniquedmchapter@gmail.com"}`}><span className="footer-contact-icon"><Mail /></span><div><p className="footer-contact-label">Email</p><p className="break-all">{footer.email || "uniquedmchapter@gmail.com"}</p></div></a>
             </div>
           </SectionReveal>
-          <div className="flex flex-col justify-between gap-4 border-t border-primary-foreground/10 pt-8 text-xs text-primary-foreground/55 md:flex-row md:items-center">
+          <div className="footer-bottom flex flex-col justify-between gap-4 pt-6 text-xs md:flex-row md:items-center">
             <p>{footer.copyright || "© 2026 Unique EdTech — DM Chapter G, Magnolia"}</p>
-            <a href={footer.headOfficeHref || "https://www.uniqueschool.edu.pk"} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 transition-colors hover:text-brand-gold">
-              <Globe className="size-3.5 text-brand-gold" />
+            <a href={footer.headOfficeHref || "https://www.uniqueschool.edu.pk"} target="_blank" rel="noopener noreferrer" className="footer-office-link inline-flex items-center gap-2 transition-colors">
+              <Globe className="size-3.5" />
               <span>{footer.headOfficeLabel || "Head Office: www.uniqueschool.edu.pk"}</span>
             </a>
           </div>

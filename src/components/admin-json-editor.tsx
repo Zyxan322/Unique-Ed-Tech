@@ -171,14 +171,14 @@ export function AdminJsonEditor({
             onClick={() =>
               onChange([...value, value.length ? emptyLike(value[value.length - 1]!) : ""])
             }
-            className="rounded-lg border border-dashed border-slate-300 px-3 py-2 text-sm font-bold text-violet-800 hover:bg-violet-50"
+            className="rounded-lg border border-dashed border-[#FFB900] px-3 py-2 text-sm font-bold text-[#17105F] hover:bg-[#FFF4D6]"
           >
             + Add item
           </button>
           <button
             type="button"
             onClick={() => onChange([...value, emptyObjectItem(label)])}
-            className="ml-2 rounded-lg border border-dashed border-slate-300 px-3 py-2 text-sm font-bold text-violet-800 hover:bg-violet-50"
+            className="ml-2 rounded-lg border border-dashed border-[#FFB900] px-3 py-2 text-sm font-bold text-[#17105F] hover:bg-[#FFF4D6]"
           >
             + Add structured item
           </button>
@@ -251,7 +251,7 @@ export function AdminJsonEditor({
 
   const imageField = isImageField(label);
   const commonClass =
-    "mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-violet-700 focus:ring-2 focus:ring-violet-100";
+    "mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-[#FFB900] focus:ring-2 focus:ring-[#FFB900]/30";
 
   const uploadImage = async (file: File | undefined) => {
     if (!file || !onImageUpload) return;
@@ -346,7 +346,7 @@ export function AdminJsonEditor({
                 type="button"
                 disabled={uploadingImage}
                 onClick={() => imageInput.current?.click()}
-                className="rounded-lg border border-violet-200 px-3 py-2 text-xs font-bold text-violet-800 hover:bg-violet-50 disabled:opacity-50"
+                className="rounded-lg border border-[#FFF4D6] px-3 py-2 text-xs font-bold text-[#17105F] hover:bg-[#FFF4D6] disabled:opacity-50"
               >
                 {uploadingImage ? "Uploading..." : "Replace image (max 1 MB)"}
               </button>

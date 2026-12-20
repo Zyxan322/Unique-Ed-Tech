@@ -156,7 +156,7 @@ export function NewsManager() {
         <button
           type="button"
           onClick={startNew}
-          className="inline-flex items-center gap-2 rounded-xl bg-[#1a183b] px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#2a275c]"
+          className="inline-flex items-center gap-2 rounded-xl bg-[#17105F] px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#29264A]"
         >
           <Plus className="h-4 w-4" />
           Add News Article
@@ -182,14 +182,14 @@ export function NewsManager() {
           </p>
         </div>
         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-          <p className="text-xs font-semibold text-amber-700">Drafts</p>
-          <p className="mt-1 font-display text-2xl font-bold text-amber-700">
+          <p className="text-xs font-semibold text-muted-foreground">Drafts</p>
+          <p className="mt-1 font-display text-2xl font-bold text-muted-foreground">
             {articles.filter((a) => a.status === "draft").length}
           </p>
         </div>
         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-          <p className="text-xs font-semibold text-indigo-700">Featured</p>
-          <p className="mt-1 font-display text-2xl font-bold text-indigo-700">
+          <p className="text-xs font-semibold text-[#17105F]">Featured</p>
+          <p className="mt-1 font-display text-2xl font-bold text-[#17105F]">
             {articles.filter((a) => a.featured).length}
           </p>
         </div>
@@ -404,7 +404,7 @@ export function NewsManager() {
               type="button"
               disabled={saving || uploading}
               onClick={save}
-              className="rounded-xl bg-[#1a183b] px-5 py-2 text-sm font-semibold text-white hover:bg-[#2a275c] disabled:opacity-60"
+              className="rounded-xl bg-[#17105F] px-5 py-2 text-sm font-semibold text-white hover:bg-[#29264A] disabled:opacity-60"
             >
               {saving ? "Saving..." : "Save Article"}
             </button>
@@ -442,13 +442,13 @@ export function NewsManager() {
                       className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                         item.status === "published"
                           ? "bg-emerald-50 text-emerald-700"
-                          : "bg-amber-50 text-amber-700"
+                          : "bg-[#FFF4D6] text-[#17105F]"
                       }`}
                     >
                       {item.status}
                     </span>
                     {item.featured && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-700">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#FFF4D6] px-2.5 py-0.5 text-xs font-semibold text-[#17105F]">
                         <Star className="h-3 w-3" />
                         Featured
                       </span>

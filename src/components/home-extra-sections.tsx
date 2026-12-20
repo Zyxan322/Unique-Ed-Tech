@@ -20,16 +20,14 @@ export function YouTubeSection({ config = {}, style }: { config?: ContentObject;
   const activeVideo = items.includes(active) ? active : items[0] ?? videos[0]!;
   const channel = stringValue(config["channel"], CHANNEL);
   return (
-    <section hidden={config["enabled"] === false} id="youtube" style={{ ...dark, ...style }} className="fog-section relative overflow-hidden py-24 text-primary-foreground md:py-32">
-      <div aria-hidden className="pointer-events-none absolute -left-40 top-10 size-[28rem] rounded-full bg-brand-red/20 blur-3xl" />
-      <div aria-hidden className="pointer-events-none absolute -right-40 bottom-0 size-[28rem] rounded-full bg-primary/40 blur-3xl" />
+    <section hidden={config["enabled"] === false} id="youtube" style={{ ...dark, ...style }} className="fog-section relative overflow-hidden py-24 text-black md:py-32">
       <div className="relative mx-auto max-w-7xl px-6">
         <SectionReveal>
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div>
-              <p className="eyebrow text-brand-gold">{stringValue(config["eyebrow"], "On YouTube · @DMChapter")}</p>
-              <StaggerHeading text={stringValue(config["heading"], "Watch Life at Unique EdTech")} className="section-title text-primary-foreground" />
-              <p className="mt-5 max-w-2xl text-lg leading-8 text-primary-foreground/70">{stringValue(config["description"], "Celebrations, classroom moments, events and student achievements — straight from our official channel.")}</p>
+              <p className="eyebrow text-black">{stringValue(config["eyebrow"], "On YouTube · @DMChapter")}</p>
+              <StaggerHeading text={stringValue(config["heading"], "Watch Life at Unique EdTech")} className="section-title text-black" />
+              <p className="mt-5 max-w-2xl text-lg leading-8 text-black">{stringValue(config["description"], "Celebrations, classroom moments, events and student achievements — straight from our official channel.")}</p>
             </div>
             <Button asChild variant="hero" size="xl"><a href={`${channel}?sub_confirmation=1`} target="_blank" rel="noopener noreferrer"><Youtube /> {stringValue(config["subscribeLabel"], "Subscribe")}</a></Button>
           </div>

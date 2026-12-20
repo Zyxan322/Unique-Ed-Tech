@@ -88,7 +88,7 @@ function NewsDetailPage() {
         <div className="container-page max-w-4xl">
           <AppLink
             href="/news"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 transition hover:text-[#1a183b]"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 transition hover:text-[#17105F]"
           >
             <ArrowLeft className="h-4 w-4" />
             Back to All News
@@ -109,7 +109,7 @@ function NewsDetailPage() {
               </p>
               <AppLink
                 href="/news"
-                className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#1a183b] px-5 py-2.5 text-sm font-semibold text-white"
+                className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#17105F] px-5 py-2.5 text-sm font-semibold text-white"
               >
                 Browse All News
               </AppLink>
@@ -119,7 +119,7 @@ function NewsDetailPage() {
               <header className="space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-slate-600">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1 text-indigo-700">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFF4D6] px-3 py-1 text-[#17105F]">
                       <Tag className="h-3.5 w-3.5" />
                       {article.category}
                     </span>
@@ -207,7 +207,7 @@ function NewsDetailPage() {
                       className="aspect-[16/10] w-full object-cover transition duration-300 group-hover:scale-105"
                     />
                     <div className="p-4">
-                      <span className="text-[11px] font-semibold text-indigo-700">
+                      <span className="text-[11px] font-semibold text-[#17105F]">
                         {item.category}
                       </span>
                       <h3 className="mt-1 font-display text-sm font-bold text-slate-900 line-clamp-2">

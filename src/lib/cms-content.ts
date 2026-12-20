@@ -1,6 +1,6 @@
 import { grades, images, pageDetails, programs } from "./site-data";
 import { activityCategories, dailyActivities, facultyDepartments, facultyMembers, leadershipProfile } from "./faculty-data";
-import logo from "@/assets/logo-256.webp";
+import logo from "@/assets/UIES-Logo.png.webp";
 import popupArtwork from "@/assets/Unlock Your Digital Future.webp";
 
 type JsonObject = Record<string, unknown>;

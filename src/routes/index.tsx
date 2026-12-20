@@ -110,7 +110,7 @@ function HomePage() {
             </p>
             <div className="reveal-up mt-9 flex flex-col gap-3 sm:flex-row" style={{ animationDelay: "310ms" }}>
               <Button asChild variant="hero" size="xl"><AppLink href={hero?.ctaHref || "/academics"}>{hero?.ctaText || "Explore academics"} <ArrowRight /></AppLink></Button>
-              <Button asChild variant="heroOutline" size="xl"><AppLink href={hero?.secondaryCtaHref || "/admissions/apply"}>{hero?.secondaryCtaText || "Apply now"} <ArrowRight /></AppLink></Button>
+              <Button asChild variant="heroGlass" size="xl"><a href={siteSettings.footer?.headOfficeHref || "https://www.uniqueschool.edu.pk"} target="_blank" rel="noopener noreferrer">More Info <ArrowRight /></a></Button>
             </div>
             <div className="hero-layer-float mt-7 flex flex-wrap gap-3">
               {(hero?.highlights?.length ? hero.highlights : ["Future-Ready Learning", "STEM + Technology"]).map((highlight, index) => <span key={`${highlight}-${index}`} className="rounded-lg border border-white bg-white px-4 py-3 text-xs font-semibold text-primary shadow-md">{highlight}</span>)}

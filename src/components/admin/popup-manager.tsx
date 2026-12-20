@@ -186,7 +186,7 @@ export function PopupManager() {
             type="button"
             disabled={saving || uploading}
             onClick={save}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#1a183b] px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#2a275c] disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#17105F] px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#29264A] disabled:opacity-60"
           >
             <Save className="h-4 w-4" />
             {saving ? "Publishing..." : "Save & Publish"}

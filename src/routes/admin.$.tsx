@@ -21,7 +21,7 @@ import {
   Settings,
   Upload,
 } from "lucide-react";
-import logo from "@/assets/logo-256.webp";
+import logo from "@/assets/UIES-Logo.png.webp";
 import { AdminJsonEditor, type JsonValue, type MediaOption } from "@/components/admin-json-editor";
 import { NewsManager } from "@/components/admin/news-manager";
 import { GalleryManager } from "@/components/admin/gallery-manager";
@@ -85,7 +85,7 @@ function AdminApp() {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-72 flex-col border-r border-white/10 bg-[linear-gradient(180deg,#171536_0%,#111126_100%)] text-slate-100 shadow-2xl shadow-slate-950/10 md:flex">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-72 flex-col border-r border-white/10 bg-[linear-gradient(180deg,#17105F_0%,#29264A_100%)] text-slate-100 shadow-2xl shadow-slate-950/10 md:flex">
         <div className="border-b border-white/10 px-5 pb-5 pt-6">
           <div className="flex items-center gap-3">
             <img src={logo} alt="Unique EdTech" width={48} height={48} className="h-12 w-12 rounded-2xl border border-white/15 bg-white object-contain p-1.5 shadow-lg shadow-black/20" />
@@ -132,7 +132,7 @@ function AdminApp() {
         </nav>
         <div className="border-t border-white/10 p-3">
           <div className="flex items-center gap-3 rounded-xl px-2 py-3">
-            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-violet-400/15 text-sm font-bold text-violet-200">
+            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#FFB900]/15 text-sm font-bold text-[#FFB900]">
               {user.name.split(/\s+/).slice(0, 2).map((part) => part[0] ?? "").join("").toUpperCase()}
             </span>
             <div className="min-w-0 flex-1">
@@ -222,9 +222,9 @@ function AdminAccountPanel({ user, onUpdate }: { user: AdminUser; onUpdate: (use
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
-      <section className="rounded-2xl border border-violet-200 bg-violet-50 p-5">
-        <h2 className="font-bold text-violet-950">Single administrator account</h2>
-        <p className="mt-1 text-sm leading-6 text-violet-900">Only the primary admin account can sign in. Update its login email or password here; other active sessions will be revoked.</p>
+      <section className="rounded-2xl border border-[#FFB900]/40 bg-[#FFF4D6] p-5">
+        <h2 className="font-bold text-[#17105F]">Single administrator account</h2>
+        <p className="mt-1 text-sm leading-6 text-[#29264A]">Only the primary admin account can sign in. Update its login email or password here; other active sessions will be revoked.</p>
       </section>
       <form onSubmit={save} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
         <div>
@@ -234,30 +234,30 @@ function AdminAccountPanel({ user, onUpdate }: { user: AdminUser; onUpdate: (use
         <div className="mt-6 grid gap-5 sm:grid-cols-2">
           <label className="block text-sm font-semibold text-slate-700">
             Admin name
-            <input autoComplete="name" required maxLength={80} value={name} onChange={(event) => setName(event.target.value)} className="mt-1 h-11 w-full rounded-lg border border-slate-300 px-3 font-normal outline-none focus:border-violet-600 focus:ring-2 focus:ring-violet-100" />
+            <input autoComplete="name" required maxLength={80} value={name} onChange={(event) => setName(event.target.value)} className="mt-1 h-11 w-full rounded-lg border border-slate-300 px-3 font-normal outline-none focus:border-[#FFB900] focus:ring-2 focus:ring-[#FFB900]/20" />
           </label>
           <label className="block text-sm font-semibold text-slate-700">
             Login email
-            <input autoComplete="username" required type="email" maxLength={254} value={email} onChange={(event) => setEmail(event.target.value)} className="mt-1 h-11 w-full rounded-lg border border-slate-300 px-3 font-normal outline-none focus:border-violet-600 focus:ring-2 focus:ring-violet-100" />
+            <input autoComplete="username" required type="email" maxLength={254} value={email} onChange={(event) => setEmail(event.target.value)} className="mt-1 h-11 w-full rounded-lg border border-slate-300 px-3 font-normal outline-none focus:border-[#FFB900] focus:ring-2 focus:ring-[#FFB900]/20" />
           </label>
           <label className="block text-sm font-semibold text-slate-700 sm:col-span-2">
             Current password
-            <input autoComplete="current-password" required type="password" value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} className="mt-1 h-11 w-full rounded-lg border border-slate-300 px-3 font-normal outline-none focus:border-violet-600 focus:ring-2 focus:ring-violet-100" />
+            <input autoComplete="current-password" required type="password" value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} className="mt-1 h-11 w-full rounded-lg border border-slate-300 px-3 font-normal outline-none focus:border-[#FFB900] focus:ring-2 focus:ring-[#FFB900]/20" />
           </label>
           <label className="block text-sm font-semibold text-slate-700">
             New password <span className="font-normal text-slate-400">(optional)</span>
-            <input autoComplete="new-password" minLength={12} type="password" value={newPassword} onChange={(event) => setNewPassword(event.target.value)} className="mt-1 h-11 w-full rounded-lg border border-slate-300 px-3 font-normal outline-none focus:border-violet-600 focus:ring-2 focus:ring-violet-100" />
+            <input autoComplete="new-password" minLength={12} type="password" value={newPassword} onChange={(event) => setNewPassword(event.target.value)} className="mt-1 h-11 w-full rounded-lg border border-slate-300 px-3 font-normal outline-none focus:border-[#FFB900] focus:ring-2 focus:ring-[#FFB900]/20" />
             <span className="mt-1 block text-xs font-normal text-slate-500">Leave blank to keep your current password. New passwords need at least 12 characters.</span>
           </label>
           <label className="block text-sm font-semibold text-slate-700">
             Confirm new password
-            <input autoComplete="new-password" type="password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} className="mt-1 h-11 w-full rounded-lg border border-slate-300 px-3 font-normal outline-none focus:border-violet-600 focus:ring-2 focus:ring-violet-100" />
+            <input autoComplete="new-password" type="password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} className="mt-1 h-11 w-full rounded-lg border border-slate-300 px-3 font-normal outline-none focus:border-[#FFB900] focus:ring-2 focus:ring-[#FFB900]/20" />
           </label>
         </div>
         {error && <p role="alert" className="mt-5 rounded-lg bg-red-50 px-3 py-2.5 text-sm font-semibold text-red-700">{error}</p>}
         {message && <p role="status" className="mt-5 rounded-lg bg-emerald-50 px-3 py-2.5 text-sm font-semibold text-emerald-800">{message}</p>}
         <div className="mt-6 border-t border-slate-100 pt-5">
-          <button disabled={busy} className="rounded-lg bg-[#21156a] px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-[#30228a] disabled:opacity-60">{busy ? "Updating account..." : "Update admin account"}</button>
+          <button disabled={busy} className="rounded-lg bg-[#17105F] px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-[#29264A] disabled:opacity-60">{busy ? "Updating account..." : "Update admin account"}</button>
         </div>
       </form>
     </div>
@@ -272,13 +272,13 @@ function NavButton({ active, icon, label, onClick }: { active: boolean; icon: Re
       onClick={onClick}
       className={`group flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left text-sm font-semibold transition-all duration-200 ${
         active
-          ? "border-violet-300/15 bg-[linear-gradient(110deg,rgba(139,92,246,.28),rgba(99,102,241,.14))] text-white shadow-lg shadow-black/10"
+          ? "border-[#FFB900]/20 bg-[linear-gradient(110deg,rgba(255,185,0,.24),rgba(255,185,0,.10))] text-white shadow-lg shadow-black/10"
           : "border-transparent text-slate-400 hover:border-white/[0.06] hover:bg-white/[0.06] hover:text-slate-100"
       }`}
     >
-      <span className={`grid size-8 shrink-0 place-items-center rounded-lg transition-colors [&>svg]:size-[18px] ${active ? "bg-violet-300/15 text-violet-200" : "bg-white/[0.04] text-slate-500 group-hover:text-slate-200"}`}>{icon}</span>
+      <span className={`grid size-8 shrink-0 place-items-center rounded-lg transition-colors [&>svg]:size-[18px] ${active ? "bg-[#FFB900]/15 text-[#FFB900]" : "bg-white/[0.04] text-slate-500 group-hover:text-slate-200"}`}>{icon}</span>
       <span className="flex-1">{label}</span>
-      {active && <span className="size-1.5 rounded-full bg-violet-300 shadow-[0_0_10px_rgba(196,181,253,.8)]" />}
+      {active && <span className="size-1.5 rounded-full bg-[#FFB900] shadow-[0_0_10px_rgba(255,185,0,.8)]" />}
     </button>
   );
 }
@@ -323,7 +323,7 @@ function Login({ onLogin }: { onLogin: (user: AdminUser) => void }) {
   };
 
   return (
-    <div className="grid min-h-screen place-items-center bg-[linear-gradient(135deg,#f8fafc,#ede9fe)] px-4">
+    <div className="grid min-h-screen place-items-center bg-[linear-gradient(135deg,#F8F7F2,#FFF4D6)] px-4">
       <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-xl">
         <img src={logo} alt="Unique EdTech" width={64} height={64} className="mx-auto h-16 w-16 rounded-2xl border border-slate-100 object-contain p-1" />
         <h1 className="mt-5 text-center text-2xl font-bold">Admin login</h1>
@@ -333,16 +333,16 @@ function Login({ onLogin }: { onLogin: (user: AdminUser) => void }) {
           <Field label="Email" type="email" value={email} onChange={setEmail} />
           <Field label="Password" type="password" value={password} onChange={setPassword} />
           {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
-          <button disabled={busy} className="w-full rounded-lg bg-[#21156a] px-4 py-3 text-sm font-bold text-white disabled:opacity-60">{busy ? "Please wait..." : setup ? "Create first administrator" : "Sign in"}</button>
+          <button disabled={busy} className="w-full rounded-lg bg-[#17105F] px-4 py-3 text-sm font-bold text-white disabled:opacity-60">{busy ? "Please wait..." : setup ? "Create first administrator" : "Sign in"}</button>
         </form>
-        <button type="button" onClick={() => { setSetup((value) => !value); setError(""); }} className="mt-5 w-full text-center text-sm font-semibold text-violet-700">{setup ? "Back to login" : "First-time secure setup"}</button>
+        <button type="button" onClick={() => { setSetup((value) => !value); setError(""); }} className="mt-5 w-full text-center text-sm font-semibold text-[#17105F]">{setup ? "Back to login" : "First-time secure setup"}</button>
       </div>
     </div>
   );
 }
 
 function Field({ label, type = "text", value, onChange }: { label: string; type?: string; value: string; onChange: (value: string) => void }) {
-  return <label className="block"><span className="mb-2 block text-sm font-semibold text-slate-700">{label}</span><input required type={type} value={value} onChange={(event) => onChange(event.target.value)} className="h-11 w-full rounded-lg border border-slate-300 px-3 outline-none focus:border-violet-700 focus:ring-2 focus:ring-violet-100" /></label>;
+  return <label className="block"><span className="mb-2 block text-sm font-semibold text-slate-700">{label}</span><input required type={type} value={value} onChange={(event) => onChange(event.target.value)} className="h-11 w-full rounded-lg border border-slate-300 px-3 outline-none focus:border-[#FFB900] focus:ring-2 focus:ring-[#FFB900]/20" /></label>;
 }
 
 function HomepageEditor() {
@@ -418,7 +418,7 @@ function HomepageEditor() {
     <section className="rounded-xl border border-slate-200 bg-white p-8 text-center shadow-sm">
       <h2 className="text-lg font-bold text-slate-900">Load the existing website content</h2>
       <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-slate-600">This creates editable records from the current site without replacing content that is already saved.</p>
-      <button disabled={busy} onClick={seed} className="mt-5 rounded-lg bg-[#21156a] px-5 py-3 text-sm font-bold text-white disabled:opacity-60">{busy ? "Loading..." : "Load existing content"}</button>
+      <button disabled={busy} onClick={seed} className="mt-5 rounded-lg bg-[#17105F] px-5 py-3 text-sm font-bold text-white disabled:opacity-60">{busy ? "Loading..." : "Load existing content"}</button>
       {message && <p role="status" className="mt-4 text-sm font-semibold text-red-700">{message}</p>}
     </section>
   );
@@ -426,9 +426,9 @@ function HomepageEditor() {
   return (
     <div className="grid gap-5 lg:grid-cols-[240px_minmax(0,1fr)]">
       <aside className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
-        <div className="flex items-center justify-between gap-2 px-2 py-2"><h2 className="font-bold">Homepage sections</h2><div className="flex gap-2"><button type="button" disabled={busy} onClick={seed} className="text-xs font-bold text-violet-700 disabled:opacity-50">Sync content</button><a href="/" target="_blank" rel="noreferrer" className="text-xs font-bold text-violet-700">Preview</a></div></div>
+        <div className="flex items-center justify-between gap-2 px-2 py-2"><h2 className="font-bold">Homepage sections</h2><div className="flex gap-2"><button type="button" disabled={busy} onClick={seed} className="text-xs font-bold text-[#17105F] disabled:opacity-50">Sync content</button><a href="/" target="_blank" rel="noreferrer" className="text-xs font-bold text-[#17105F]">Preview</a></div></div>
         <div className="max-h-[70vh] space-y-1 overflow-y-auto">
-          {sections.map((item) => <button key={item.id} onClick={() => setSelectedKey(item.key)} className={`w-full rounded-lg px-3 py-2.5 text-left text-sm ${selectedKey === item.key ? "bg-violet-50 font-bold text-violet-800" : "text-slate-600 hover:bg-slate-50"}`}>{item.label}</button>)}
+          {sections.map((item) => <button key={item.id} onClick={() => setSelectedKey(item.key)} className={`w-full rounded-lg px-3 py-2.5 text-left text-sm ${selectedKey === item.key ? "bg-[#FFF4D6] font-bold text-[#17105F]" : "text-slate-600 hover:bg-slate-50"}`}>{item.label}</button>)}
         </div>
       </aside>
       <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
@@ -440,7 +440,7 @@ function HomepageEditor() {
           <div className="mt-5 space-y-4"><AdminJsonEditor label={section.label} value={draft} onChange={setDraft} media={media} withVisibility /></div>
           <div className="mt-5 flex flex-wrap gap-3 border-t border-slate-100 pt-4">
             <button disabled={busy} onClick={() => save(false)} className="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-bold disabled:opacity-60"><Save className="size-4" /> Save draft</button>
-            <button disabled={busy} onClick={() => save(true)} className="inline-flex items-center gap-2 rounded-lg bg-[#21156a] px-4 py-2.5 text-sm font-bold text-white disabled:opacity-60"><Send className="size-4" /> Publish</button>
+            <button disabled={busy} onClick={() => save(true)} className="inline-flex items-center gap-2 rounded-lg bg-[#17105F] px-4 py-2.5 text-sm font-bold text-white disabled:opacity-60"><Send className="size-4" /> Publish</button>
           </div>
         </>}
         {message && <p role="status" className={`mt-4 text-sm font-semibold ${message.includes("Could not") ? "text-red-700" : "text-emerald-700"}`}>{message}</p>}
@@ -493,13 +493,13 @@ function Dashboard() {
   return (
     <div className="space-y-6">
       {message && <p role="status" className={`rounded-lg px-4 py-3 text-sm font-semibold ${message.startsWith("Could not") ? "bg-red-50 text-red-800" : "bg-emerald-50 text-emerald-800"}`}>{message}</p>}
-      {data && needsContentSync && <section className="rounded-xl border border-violet-200 bg-violet-50 p-6">
-        <h2 className="text-lg font-bold text-violet-950">Sync editable website content</h2>
-        <p className="mt-2 text-sm leading-6 text-violet-900">The CMS currently has {pagesLoaded} of {expectedPages} pages and {contentSectionsLoaded} of {expectedContentSections} editable standard content sections. Sync adds missing page/content fields while preserving saved content.</p>
-        <button disabled={busy} onClick={seed} className="mt-4 rounded-lg bg-[#21156a] px-4 py-2.5 text-sm font-bold text-white disabled:opacity-60">{busy ? "Loading..." : "Load existing website content"}</button>
+      {data && needsContentSync && <section className="rounded-xl border border-[#FFB900]/40 bg-[#FFF4D6] p-6">
+        <h2 className="text-lg font-bold text-[#17105F]">Sync editable website content</h2>
+        <p className="mt-2 text-sm leading-6 text-[#29264A]">The CMS currently has {pagesLoaded} of {expectedPages} pages and {contentSectionsLoaded} of {expectedContentSections} editable standard content sections. Sync adds missing page/content fields while preserving saved content.</p>
+        <button disabled={busy} onClick={seed} className="mt-4 rounded-lg bg-[#17105F] px-4 py-2.5 text-sm font-bold text-white disabled:opacity-60">{busy ? "Loading..." : "Load existing website content"}</button>
       </section>}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {cards.map(([label, value]) => <div key={String(label)} className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"><p className="text-sm font-medium text-slate-500">{label}</p><p className="mt-3 text-3xl font-bold text-[#21156a]">{typeof value === "number" ? value : "—"}</p></div>)}
+        {cards.map(([label, value]) => <div key={String(label)} className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"><p className="text-sm font-medium text-slate-500">{label}</p><p className="mt-3 text-3xl font-bold text-[#17105F]">{typeof value === "number" ? value : "—"}</p></div>)}
       </div>
       <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
         <h2 className="font-bold">Recent admin activity</h2>
@@ -649,10 +649,10 @@ function PagesEditor() {
       {message && <p role="status" className={`rounded-lg px-4 py-3 text-sm font-semibold ${message.startsWith("Could not") ? "bg-red-50 text-red-800" : "bg-emerald-50 text-emerald-800"}`}>{message}</p>}
       <div className="grid gap-5 xl:grid-cols-[260px_220px_minmax(0,1fr)]">
       <aside className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
-        <div className="mb-3 flex items-center justify-between gap-2 px-2"><h2 className="font-bold">Website pages ({pages.length})</h2><button disabled={busy} onClick={seed} className="text-xs font-bold text-violet-700 disabled:opacity-50">{busy ? "Loading..." : "Load site content"}</button></div>
+        <div className="mb-3 flex items-center justify-between gap-2 px-2"><h2 className="font-bold">Website pages ({pages.length})</h2><button disabled={busy} onClick={seed} className="text-xs font-bold text-[#17105F] disabled:opacity-50">{busy ? "Loading..." : "Load site content"}</button></div>
         <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search pages..." className="mb-3 h-10 w-full rounded-lg border border-slate-300 px-3 text-sm" />
         <div className="max-h-[70vh] space-y-1 overflow-y-auto">
-          {visiblePages.map((page) => <button key={page.id} onClick={() => { setSelectedSlug(page.slug); setSelectedSectionKey(page.sections[0]?.key ?? ""); }} className={`w-full rounded-lg px-3 py-2 text-left ${selected?.slug === page.slug ? "bg-violet-50 text-violet-800" : "text-slate-700 hover:bg-slate-50"}`}><span className="block text-sm font-semibold">{page.title}</span><span className="mt-0.5 block truncate text-[11px] text-slate-400">/{page.slug}</span></button>)}
+          {visiblePages.map((page) => <button key={page.id} onClick={() => { setSelectedSlug(page.slug); setSelectedSectionKey(page.sections[0]?.key ?? ""); }} className={`w-full rounded-lg px-3 py-2 text-left ${selected?.slug === page.slug ? "bg-[#FFF4D6] text-[#17105F]" : "text-slate-700 hover:bg-slate-50"}`}><span className="block text-sm font-semibold">{page.title}</span><span className="mt-0.5 block truncate text-[11px] text-slate-400">/{page.slug}</span></button>)}
           {!pages.length && <p className="p-3 text-sm text-slate-500">No pages loaded yet. Choose “Load site content”.</p>}
           {pages.length > 0 && !visiblePages.length && <p className="p-3 text-sm text-slate-500">No matching pages.</p>}
         </div>
@@ -660,8 +660,8 @@ function PagesEditor() {
       <aside className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
         <h2 className="mb-3 px-2 font-bold">Sections</h2>
         <div className="max-h-[70vh] space-y-1 overflow-y-auto">
-          {(selected?.sections ?? []).map((item, index) => <div key={item.id} className={`flex items-center rounded-lg ${section?.id === item.id ? "bg-violet-50" : "hover:bg-slate-50"}`}>
-            <button onClick={() => setSelectedSectionKey(item.key)} className={`min-w-0 flex-1 px-3 py-2 text-left text-sm ${section?.id === item.id ? "font-bold text-violet-800" : "text-slate-700"}`}>{item.label}</button>
+          {(selected?.sections ?? []).map((item, index) => <div key={item.id} className={`flex items-center rounded-lg ${section?.id === item.id ? "bg-[#FFF4D6]" : "hover:bg-slate-50"}`}>
+            <button onClick={() => setSelectedSectionKey(item.key)} className={`min-w-0 flex-1 px-3 py-2 text-left text-sm ${section?.id === item.id ? "font-bold text-[#17105F]" : "text-slate-700"}`}>{item.label}</button>
             <div className="flex pr-1">
               <button type="button" disabled={busy || index === 0} onClick={() => void reorderSections(index, -1)} aria-label={`Move ${item.label} up`} className="rounded p-1.5 text-slate-500 hover:bg-white disabled:opacity-30"><ArrowUp className="size-3.5" /></button>
               <button type="button" disabled={busy || index === (selected?.sections.length ?? 0) - 1} onClick={() => void reorderSections(index, 1)} aria-label={`Move ${item.label} down`} className="rounded p-1.5 text-slate-500 hover:bg-white disabled:opacity-30"><ArrowDown className="size-3.5" /></button>
@@ -679,8 +679,8 @@ function PagesEditor() {
           <div className="mt-5 space-y-4"><AdminJsonEditor label={section.label} value={draft} onChange={setDraft} media={media} onImageUpload={uploadPageImage} withVisibility /></div>
           <div className="mt-5 flex flex-wrap gap-3 border-t border-slate-100 pt-4">
             <button disabled={busy} onClick={() => save(false)} className="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-bold disabled:opacity-60"><Save className="size-4" /> Save draft</button>
-            <button disabled={busy} onClick={restoreDefaults} className="inline-flex items-center gap-2 rounded-lg border border-amber-300 px-4 py-2.5 text-sm font-bold text-amber-800 hover:bg-amber-50 disabled:opacity-60"><RotateCcw className="size-4" /> Restore defaults</button>
-            <button disabled={busy} onClick={() => save(true)} className="inline-flex items-center gap-2 rounded-lg bg-[#21156a] px-4 py-2.5 text-sm font-bold text-white disabled:opacity-60"><Send className="size-4" /> Publish</button>
+            <button disabled={busy} onClick={restoreDefaults} className="inline-flex items-center gap-2 rounded-lg border border-[#FFB900] px-4 py-2.5 text-sm font-bold text-[#17105F] hover:bg-[#FFF4D6] disabled:opacity-60"><RotateCcw className="size-4" /> Restore defaults</button>
+            <button disabled={busy} onClick={() => save(true)} className="inline-flex items-center gap-2 rounded-lg bg-[#17105F] px-4 py-2.5 text-sm font-bold text-white disabled:opacity-60"><Send className="size-4" /> Publish</button>
           </div>
         </> : <div className="grid min-h-72 place-items-center text-sm text-slate-500">Select a page and section to edit.</div>}
       </section>
@@ -780,7 +780,7 @@ function AnnouncementsPanel() {
           </select>
         </label>
         <div className="mt-5 flex gap-2">
-          <button disabled={busy} className="flex-1 rounded-lg bg-[#21156a] px-4 py-2.5 text-sm font-bold text-white disabled:opacity-60">{busy ? "Saving..." : editingId ? "Update" : "Create"}</button>
+          <button disabled={busy} className="flex-1 rounded-lg bg-[#17105F] px-4 py-2.5 text-sm font-bold text-white disabled:opacity-60">{busy ? "Saving..." : editingId ? "Update" : "Create"}</button>
           {editingId && <button type="button" onClick={reset} className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-bold">Cancel</button>}
         </div>
       </form>
@@ -866,7 +866,7 @@ function EnquiriesPanel() {
         {visible.map((item) => <article key={item.id} className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <p className="text-xs font-bold uppercase tracking-wide text-violet-700">{item.form_type === "admission" ? "Admission application" : "Contact message"}</p>
+              <p className="text-xs font-bold uppercase tracking-wide text-[#17105F]">{item.form_type === "admission" ? "Admission application" : "Contact message"}</p>
               <h2 className="mt-1 text-lg font-bold text-slate-900">{item.payload["parentName"] || item.payload["name"] || item.payload["studentName"] || "Website visitor"}</h2>
               <p className="mt-1 text-xs text-slate-500">{new Date(item.created_at).toLocaleString()}</p>
             </div>
@@ -1004,11 +1004,11 @@ function MediaLibrary() {
       <label
         onDragOver={(event) => event.preventDefault()}
         onDrop={(event) => { event.preventDefault(); void uploadFile(event.dataTransfer.files[0]); }}
-        className="flex min-h-36 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-white text-slate-500 transition-colors hover:border-violet-400 hover:bg-violet-50/40"
+        className="flex min-h-36 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-white text-slate-500 transition-colors hover:border-[#FFB900] hover:bg-[#FFF4D6]/60"
       >
         <Upload className="size-7" /><span className="mt-2 text-sm font-bold">{busy ? "Working..." : "Drop an image here or click to upload"}</span><span className="mt-1 text-xs">JPG, PNG, WebP or SVG · 1 MB max · Cloudinary required</span><input type="file" accept="image/jpeg,image/png,image/webp,image/svg+xml" className="hidden" disabled={busy} onChange={(event) => { void uploadFile(event.target.files?.[0]); event.currentTarget.value = ""; }} />
       </label>
-      {message && <p role="status" className={`text-sm font-semibold ${message.includes("failed") || message.includes("Could not") || message.includes("cannot") || message.includes("still used") ? "text-red-700" : "text-violet-700"}`}>{message}</p>}
+      {message && <p role="status" className={`text-sm font-semibold ${message.includes("failed") || message.includes("Could not") || message.includes("cannot") || message.includes("still used") ? "text-red-700" : "text-[#17105F]"}`}>{message}</p>}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="font-bold text-slate-900">Image library ({media.length})</h2>
         <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search images and usage..." className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm sm:max-w-sm" />
@@ -1027,7 +1027,7 @@ function MediaLibrary() {
             </div>
             <div className="flex gap-2">
               <button disabled={busy} onClick={() => saveAltText(item)} className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-xs font-bold disabled:opacity-50">Save alt text</button>
-              <label className={`cursor-pointer rounded-lg border border-violet-200 px-3 py-2 text-center text-xs font-bold text-violet-800 hover:bg-violet-50 ${busy ? "pointer-events-none opacity-50" : ""}`}>
+              <label className={`cursor-pointer rounded-lg border border-[#FFB900]/50 px-3 py-2 text-center text-xs font-bold text-[#17105F] hover:bg-[#FFF4D6] ${busy ? "pointer-events-none opacity-50" : ""}`}>
                 Replace image
                 <input type="file" accept="image/jpeg,image/png,image/webp,image/svg+xml" className="hidden" disabled={busy} onChange={(event) => { void replaceImage(item, event.target.files?.[0]); event.currentTarget.value = ""; }} />
               </label>
@@ -1099,7 +1099,7 @@ function SettingsPanel() {
       <AdminJsonEditor label="Website settings" value={draft} onChange={setDraft} media={media} />
       <div className="mt-5 flex flex-wrap gap-3 border-t border-slate-100 pt-4">
         <button disabled={busy} onClick={() => save(false)} className="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-bold disabled:opacity-60"><Save className="size-4" /> Save draft</button>
-        <button disabled={busy} onClick={() => save(true)} className="inline-flex items-center gap-2 rounded-lg bg-[#21156a] px-4 py-2.5 text-sm font-bold text-white disabled:opacity-60"><Send className="size-4" /> Publish</button>
+        <button disabled={busy} onClick={() => save(true)} className="inline-flex items-center gap-2 rounded-lg bg-[#17105F] px-4 py-2.5 text-sm font-bold text-white disabled:opacity-60"><Send className="size-4" /> Publish</button>
       </div>
       {message && <p role="status" className={`mt-4 text-sm font-semibold ${message.startsWith("Could not") ? "text-red-700" : "text-emerald-700"}`}>{message}</p>}
     </section>

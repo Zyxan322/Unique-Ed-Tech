@@ -114,14 +114,14 @@ function NewsPage() {
 
   return (
     <SiteChrome>
-      <section className="relative overflow-hidden bg-[#171536] pt-28 pb-16 text-white sm:pt-36 sm:pb-20">
+      <section className="relative overflow-hidden bg-[#17105F] pt-28 pb-16 text-white sm:pt-36 sm:pb-20">
         <img
           src={campusImg}
           alt="Unique EdTech Campus"
           className="absolute inset-0 h-full w-full object-cover opacity-25"
         />
         <div className="container-page relative z-10 max-w-3xl">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-amber-300">
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#FFB900]">
             School News &amp; Updates
           </p>
           <h1 className="mt-3 font-display text-3xl font-bold tracking-tight sm:text-5xl">
@@ -148,7 +148,7 @@ function NewsPage() {
                   }}
                   className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
                     selectedCategory === cat
-                      ? "bg-[#1a183b] text-white shadow-sm"
+                      ? "bg-[#17105F] text-white shadow-sm"
                       : "bg-slate-100/80 text-slate-700 hover:bg-slate-200/80"
                   }`}
                 >
@@ -163,7 +163,7 @@ function NewsPage() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search news & notices..."
-                className="w-full rounded-xl border border-slate-200 bg-white/80 py-2 pl-9 pr-3 text-sm text-slate-900 outline-none transition focus:border-[#1a183b] focus:bg-white"
+                className="w-full rounded-xl border border-slate-200 bg-white/80 py-2 pl-9 pr-3 text-sm text-slate-900 outline-none transition focus:border-[#FFB900] focus:bg-white"
               />
             </div>
           </div>
@@ -196,15 +196,15 @@ function NewsPage() {
                         alt={featuredArticle.alt_text || featuredArticle.title}
                         className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                       />
-                      <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-[#1a183b]/90 px-3 py-1 text-xs font-semibold text-white backdrop-blur">
-                        <Sparkles className="h-3.5 w-3.5 text-amber-300" />
+                      <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-[#17105F]/90 px-3 py-1 text-xs font-semibold text-white backdrop-blur">
+                        <Sparkles className="h-3.5 w-3.5 text-[#FFB900]" />
                         Featured
                       </span>
                     </div>
                     <div className="flex flex-col justify-between p-6 sm:p-8 lg:col-span-5">
                       <div>
                         <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-slate-500">
-                          <span className="rounded-full bg-indigo-50 px-3 py-1 text-indigo-700">
+                          <span className="rounded-full bg-[#FFF4D6] px-3 py-1 text-[#17105F]">
                             {featuredArticle.category}
                           </span>
                           <span className="inline-flex items-center gap-1">
@@ -222,7 +222,7 @@ function NewsPage() {
                       <div className="mt-6">
                         <AppLink
                           href={`/news/${featuredArticle.slug}`}
-                          className="inline-flex items-center gap-2 rounded-full bg-[#1a183b] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#2a275c]"
+                          className="inline-flex items-center gap-2 rounded-full bg-[#17105F] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#29264A]"
                         >
                           Read Article
                           <ArrowRight className="h-4 w-4" />
@@ -268,7 +268,7 @@ function NewsPage() {
                           <div className="mt-5 border-t border-slate-100/80 pt-3">
                             <AppLink
                               href={`/news/${article.slug}`}
-                              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1a183b] hover:underline"
+                              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#17105F] hover:underline"
                             >
                               Read More
                               <ArrowRight className="h-3.5 w-3.5" />

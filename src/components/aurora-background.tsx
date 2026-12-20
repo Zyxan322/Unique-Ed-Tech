@@ -8,6 +8,8 @@ export const AuroraBackground = memo(function AuroraBackground() {
       <div className="ocean-aurora-ribbon ocean-aurora-ribbon-2" />
       <div className="ocean-aurora-ribbon ocean-aurora-ribbon-3" />
       <div className="ocean-aurora-ribbon ocean-aurora-ribbon-4" />
+      <div className="ocean-aurora-ribbon ocean-aurora-ribbon-5" />
+      <div className="ocean-aurora-ribbon ocean-aurora-ribbon-6" />
       <div className="ocean-aurora-veil" />
     </div>
   );

@@ -146,14 +146,14 @@ function GalleryPage() {
 
   return (
     <SiteChrome>
-      <section className="relative overflow-hidden bg-[#171536] pt-28 pb-16 text-white sm:pt-36 sm:pb-20">
+      <section className="relative overflow-hidden bg-[#17105F] pt-28 pb-16 text-white sm:pt-36 sm:pb-20">
         <img
           src={creativeImg}
           alt="Life at Unique EdTech"
           className="absolute inset-0 h-full w-full object-cover opacity-25"
         />
         <div className="container-page relative z-10 max-w-3xl">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-amber-300">
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#FFB900]">
             Gallery
           </p>
           <h1 className="mt-3 font-display text-3xl font-bold tracking-tight sm:text-5xl">
@@ -178,7 +178,7 @@ function GalleryPage() {
                 }}
                 className={`rounded-full px-4 py-2 text-xs font-semibold transition ${
                   selectedCategory === cat
-                    ? "bg-[#1a183b] text-white shadow-sm"
+                    ? "bg-[#17105F] text-white shadow-sm"
                     : "bg-slate-100 text-slate-700 hover:bg-slate-200"
                 }`}
               >

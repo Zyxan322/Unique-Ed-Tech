@@ -145,7 +145,7 @@ export function GalleryManager() {
               </option>
             ))}
           </select>
-          <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#1a183b] px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#2a275c]">
+          <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#17105F] px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#29264A]">
             <Upload className="h-4 w-4" />
             {uploading ? "Uploading..." : "Upload Multiple Photos"}
             <input
