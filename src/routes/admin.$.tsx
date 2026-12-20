@@ -75,7 +75,7 @@ function AdminApp() {
     if (!checking && !user && path !== "login") navigate({ to: "/admin/login" });
   }, [checking, user, path, navigate]);
 
-  if (checking) return <div className="grid min-h-screen place-items-center bg-slate-50 text-slate-600">Loading secure admin...</div>;
+  if (checking) return <div className="grid min-h-screen place-items-center bg-[#F8F7F2] text-[#777386]">Loading secure admin...</div>;
   if (!user) return <Login onLogin={setUser} />;
 
   const logout = async () => {
@@ -84,11 +84,11 @@ function AdminApp() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="admin-shell min-h-screen bg-[#F8F7F2] text-[#17105F]">
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-72 flex-col border-r border-white/10 bg-[linear-gradient(180deg,#17105F_0%,#29264A_100%)] text-slate-100 shadow-2xl shadow-slate-950/10 md:flex">
         <div className="border-b border-white/10 px-5 pb-5 pt-6">
           <div className="flex items-center gap-3">
-            <img src={logo} alt="Unique EdTech" width={48} height={48} className="h-12 w-12 rounded-2xl border border-white/15 bg-white object-contain p-1.5 shadow-lg shadow-black/20" />
+            <img src={logo} alt="Unique EdTech" width={48} height={48} className="h-12 w-12 rounded-2xl border border-[#FFB900]/40 bg-white object-contain p-1.5 shadow-lg shadow-black/20" />
             <div className="min-w-0">
               <p className="truncate font-display text-base font-bold tracking-tight text-white">Unique CMS</p>
               <p className="mt-0.5 text-xs text-slate-400">School management</p>
@@ -96,7 +96,7 @@ function AdminApp() {
           </div>
           <div className="mt-5 flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2.5">
             <span className="text-[11px] font-semibold uppercase tracking-[.15em] text-slate-400">Workspace</span>
-            <span className="rounded-full bg-emerald-400/10 px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-emerald-300">Admin</span>
+            <span className="rounded-full bg-[#FFB900]/15 px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-[#FFB900]">Admin</span>
           </div>
         </div>
         <nav aria-label="Admin sections" className="flex-1 space-y-6 overflow-y-auto px-3 py-5">
@@ -144,7 +144,7 @@ function AdminApp() {
         </div>
       </aside>
       <main className="md:ml-72">
-        <header className="sticky top-0 z-30 flex h-20 items-center justify-between border-b border-slate-200/80 bg-white/95 px-5 shadow-sm shadow-slate-900/[0.02] backdrop-blur-md md:px-8">
+        <header className="sticky top-0 z-30 flex h-20 items-center justify-between border-b border-[#FFB900]/25 bg-white/90 px-5 shadow-sm shadow-[#17105F]/[0.04] backdrop-blur-md md:px-8">
           <div><p className="text-xs font-bold uppercase tracking-wider text-slate-400">Content management</p><h1 className="text-xl font-bold">{view === "dashboard" ? "Dashboard" : view === "homepage" ? "Homepage Sections" : view === "pages" ? "Manage Pages" : view === "media" ? "Media Library" : view === "announcements" ? "Announcements" : view === "enquiries" ? "Forms & Enquiries" : view === "account" ? "Admin Account" : "Website Settings"}</h1></div>
           <div className="flex items-center gap-2">
             <select aria-label="Admin section" value={view} onChange={(event) => setView(event.target.value)} className="h-10 max-w-36 rounded-lg border border-slate-300 bg-white px-2 text-xs font-semibold md:hidden">
@@ -323,9 +323,9 @@ function Login({ onLogin }: { onLogin: (user: AdminUser) => void }) {
   };
 
   return (
-    <div className="grid min-h-screen place-items-center bg-[linear-gradient(135deg,#F8F7F2,#FFF4D6)] px-4">
+    <div className="admin-shell grid min-h-screen place-items-center bg-[linear-gradient(135deg,#F8F7F2,#FFF4D6)] px-4">
       <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-xl">
-        <img src={logo} alt="Unique EdTech" width={64} height={64} className="mx-auto h-16 w-16 rounded-2xl border border-slate-100 object-contain p-1" />
+        <img src={logo} alt="Unique EdTech" width={64} height={64} className="mx-auto h-16 w-16 rounded-2xl border border-[#FFB900]/35 object-contain p-1" />
         <h1 className="mt-5 text-center text-2xl font-bold">Admin login</h1>
         <p className="mt-2 text-center text-sm text-slate-500">Unique School System CMS</p>
         <form onSubmit={setup ? firstAdminSetup : login} className="mt-8 space-y-5">

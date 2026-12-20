@@ -1200,3 +1200,32 @@ main select:focus {
     -webkit-backdrop-filter: blur(8px);
   }
 }
+
+.admin-shell main .text-slate-900,
+.admin-shell main .text-slate-800 {
+  color: var(--royal-navy);
+}
+
+.admin-shell main .text-slate-700,
+.admin-shell main .text-slate-600 {
+  color: var(--deep-indigo);
+}
+
+.admin-shell main .text-slate-500,
+.admin-shell main .text-slate-400 {
+  color: var(--muted-neutral);
+}
+
+.admin-shell main .bg-slate-50 {
+  background-color: var(--warm-white);
+}
+
+.admin-shell main .bg-slate-100 {
+  background-color: color-mix(in oklab, var(--soft-gold-tint) 55%, white);
+}
+
+.admin-shell main .border-slate-100,
+.admin-shell main .border-slate-200,
+.admin-shell main .border-slate-300 {
+  border-color: color-mix(in oklab, var(--deep-indigo) 14%, white);
+}
