@@ -207,6 +207,7 @@
 @keyframes char-rise { from { opacity: 0; transform: translate3d(0, 108%, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
 @keyframes progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes announcement-scroll { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }
+@keyframes announcement-highlight { 0%, 18% { transform: translate3d(-120%, 0, 0); } 82%, 100% { transform: translate3d(120%, 0, 0); } }
 @keyframes it-courses-popup-fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes it-courses-popup-enter { from { opacity: 0; transform: translate(-50%, -48%) scale(.97); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
 
@@ -224,6 +225,20 @@
   border-bottom: 1px solid color-mix(in oklab, var(--brand-gold) 35%, transparent);
   background: var(--signature-gold);
   color: var(--royal-navy);
+  isolation: isolate;
+  position: relative;
+}
+
+.announcement-ticker::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(110deg, transparent 24%, oklch(1 0 0 / 26%) 46%, oklch(1 0 0 / 8%) 52%, transparent 70%);
+  transform: translate3d(-120%, 0, 0);
+  animation: announcement-highlight 8s ease-in-out infinite;
+  will-change: transform;
 }
 
 .announcement-ticker-label {
@@ -256,6 +271,9 @@
   display: flex;
   width: max-content;
   animation: announcement-scroll var(--ticker-duration, 24s) linear infinite;
+  animation-play-state: running;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
   will-change: transform;
 }
 
@@ -629,7 +647,6 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .footer-logo-shell, .footer-link, .footer-link::after, .footer-link svg, .footer-social { transition: none; }
-  .announcement-ticker-track { animation: none; }
 }
 
 .site-header {
@@ -920,7 +937,7 @@ body {
 
 
 /* ==========================================================================
-   REAL ANIMATED LIGHT OCEAN AURORA — MULTI-RIBBON FLOWING WAVES
+   SUBTLE ATMOSPHERIC LIGHT AURORA
    ========================================================================== */
 
 .ocean-aurora-stage {
@@ -929,176 +946,123 @@ body {
   z-index: -1;
   overflow: hidden;
   pointer-events: none;
-  background-color: oklch(0.9755 0.0067 97.35);
+  background: oklch(0.9755 0.0067 97.35);
 }
 
 .ocean-aurora-base {
   position: absolute;
   inset: -12%;
-  background: linear-gradient(126deg, oklch(0.9755 0.0067 97.35) 0%, oklch(1 0 0) 34%, oklch(0.9681 0.0409 90.24) 68%, oklch(1 0 0) 100%);
-  opacity: 0.96;
+  background:
+    linear-gradient(138deg, oklch(1 0 0) 0%, oklch(0.9755 0.0067 97.35) 44%, oklch(1 0 0) 100%);
 }
 
 .ocean-aurora-ribbon {
   position: absolute;
-  left: -25%;
-  width: 150%;
-  height: 44vh;
-  min-height: 320px;
-  border-radius: 45% 55% 60% 40% / 50% 45% 55% 50%;
-  filter: blur(30px);
-  mask-image: linear-gradient(90deg, transparent, oklch(0 0 0) 14%, oklch(0 0 0) 86%, transparent);
+  left: -28%;
+  width: 156%;
+  height: 38vh;
+  min-height: 220px;
+  border-radius: 50%;
+  filter: blur(64px);
+  mask-image: linear-gradient(90deg, transparent 0%, oklch(0 0 0 / 74%) 18%, oklch(0 0 0) 50%, oklch(0 0 0 / 74%) 82%, transparent 100%);
   will-change: transform, opacity;
 }
 
 .ocean-aurora-ribbon-1 {
-  top: -15%;
-  background: linear-gradient(96deg, transparent 2%, oklch(0.8290 0.1712 81.04 / 48%) 22%, oklch(0.8906 0.1333 88.53 / 48%) 36%, oklch(1 0 0 / 72%) 49%, oklch(0.8290 0.1712 81.04 / 42%) 66%, oklch(0.9755 0.0067 97.35 / 46%) 80%, transparent 98%);
-  animation: auroraRibbonFlow1 38s ease-in-out infinite alternate;
+  top: -14%;
+  background: linear-gradient(100deg, transparent 8%, oklch(0.8290 0.1712 81.04 / 10%) 32%, oklch(0.8906 0.1333 88.53 / 8%) 52%, oklch(1 0 0 / 18%) 72%, transparent 92%);
+  animation: auroraRibbonFlow1 64s ease-in-out infinite alternate;
 }
 
 .ocean-aurora-ribbon-2 {
-  top: 12%;
-  height: 40vh;
-  background: linear-gradient(108deg, transparent 4%, oklch(0.2912 0.0643 285.47 / 22%) 20%, oklch(0.2533 0.1309 275.55 / 30%) 37%, oklch(0.8290 0.1712 81.04 / 24%) 51%, oklch(0.2912 0.0643 285.47 / 24%) 69%, oklch(0.9755 0.0067 97.35 / 34%) 82%, transparent 96%);
-  animation: auroraRibbonFlow2 46s ease-in-out infinite alternate;
+  top: 18%;
+  height: 34vh;
+  background: linear-gradient(112deg, transparent 10%, oklch(0.2533 0.1309 275.55 / 5%) 30%, oklch(0.2912 0.0643 285.47 / 4%) 48%, oklch(0.9681 0.0409 90.24 / 10%) 68%, transparent 90%);
+  animation: auroraRibbonFlow2 76s ease-in-out infinite alternate;
 }
 
 .ocean-aurora-ribbon-3 {
-  bottom: 8%;
-  height: 42vh;
-  background: linear-gradient(82deg, transparent 2%, oklch(0.8906 0.1333 88.53 / 45%) 24%, oklch(1 0 0 / 72%) 43%, oklch(0.8290 0.1712 81.04 / 50%) 61%, oklch(0.9681 0.0409 90.24 / 62%) 81%, transparent 98%);
-  animation: auroraRibbonFlow3 42s ease-in-out infinite alternate;
+  bottom: 4%;
+  height: 36vh;
+  background: linear-gradient(82deg, transparent 6%, oklch(0.8906 0.1333 88.53 / 8%) 28%, oklch(1 0 0 / 16%) 46%, oklch(0.8290 0.1712 81.04 / 7%) 66%, oklch(0.9681 0.0409 90.24 / 8%) 82%, transparent 96%);
+  animation: auroraRibbonFlow3 70s ease-in-out infinite alternate;
 }
 
 .ocean-aurora-ribbon-4 {
-  bottom: -19%;
-  height: 46vh;
-  background: linear-gradient(112deg, transparent 3%, oklch(0.2912 0.0643 285.47 / 20%) 17%, oklch(0.2533 0.1309 275.55 / 27%) 37%, oklch(0.8290 0.1712 81.04 / 34%) 53%, oklch(0.2912 0.0643 285.47 / 22%) 72%, oklch(0.9681 0.0409 90.24 / 38%) 84%, transparent 97%);
-  animation: auroraRibbonFlow4 52s ease-in-out infinite alternate;
+  bottom: -16%;
+  height: 40vh;
+  background: linear-gradient(116deg, transparent 8%, oklch(0.2912 0.0643 285.47 / 4%) 28%, oklch(0.2533 0.1309 275.55 / 4%) 48%, oklch(0.8290 0.1712 81.04 / 5%) 68%, transparent 92%);
+  animation: auroraRibbonFlow4 82s ease-in-out infinite alternate;
 }
 
 .ocean-aurora-ribbon-5 {
-  top: 34%;
+  top: 38%;
   left: -32%;
-  height: 34vh;
-  background: linear-gradient(102deg, transparent 4%, oklch(1 0 0 / 74%) 24%, oklch(0.8906 0.1333 88.53 / 46%) 42%, oklch(1 0 0 / 68%) 58%, oklch(0.8290 0.1712 81.04 / 28%) 76%, transparent 96%);
-  animation: auroraRibbonFlow5 48s ease-in-out infinite alternate;
+  height: 30vh;
+  background: linear-gradient(104deg, transparent 8%, oklch(1 0 0 / 12%) 28%, oklch(0.8906 0.1333 88.53 / 7%) 48%, oklch(1 0 0 / 10%) 68%, transparent 92%);
+  animation: auroraRibbonFlow5 68s ease-in-out infinite alternate;
 }
 
 .ocean-aurora-ribbon-6 {
-  top: 48%;
+  top: 54%;
   left: -18%;
-  height: 38vh;
-  background: linear-gradient(88deg, transparent 2%, oklch(0.2533 0.1309 275.55 / 18%) 18%, oklch(0.2912 0.0643 285.47 / 25%) 35%, oklch(0.8290 0.1712 81.04 / 24%) 52%, oklch(0.2533 0.1309 275.55 / 22%) 72%, oklch(0.9755 0.0067 97.35 / 34%) 86%, transparent 98%);
-  animation: auroraRibbonFlow6 58s ease-in-out infinite alternate;
+  height: 32vh;
+  background: linear-gradient(90deg, transparent 8%, oklch(0.2533 0.1309 275.55 / 3%) 28%, oklch(0.8290 0.1712 81.04 / 4%) 50%, oklch(0.9681 0.0409 90.24 / 8%) 72%, transparent 94%);
+  animation: auroraRibbonFlow6 88s ease-in-out infinite alternate;
 }
 
 .ocean-aurora-veil {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, oklch(1 0 0 / 12%) 0%, transparent 34%, oklch(0.9755 0.0067 97.35 / 18%) 100%);
+  background: linear-gradient(180deg, oklch(1 0 0 / 18%) 0%, transparent 40%, oklch(0.9755 0.0066 97.35 / 10%) 100%);
 }
 
 @keyframes auroraRibbonFlow1 {
-  0% {
-    transform: translate3d(-4%, -2%, 0) rotate(-4deg) skewX(-8deg) scaleY(1);
-    opacity: 0.72;
-  }
-  50% {
-    transform: translate3d(5%, 6%, 0) rotate(2deg) skewX(6deg) scaleY(1.16);
-    opacity: 0.92;
-  }
-  100% {
-    transform: translate3d(-2%, 10%, 0) rotate(-2deg) skewX(-4deg) scaleY(0.95);
-    opacity: 0.78;
-  }
+  0% { transform: translate3d(-2%, -1%, 0) rotate(-1deg) scaleY(1); opacity: 0.24; }
+  50% { transform: translate3d(3%, 3%, 0) rotate(1deg) scaleY(1.04); opacity: 0.34; }
+  100% { transform: translate3d(-1%, 5%, 0) rotate(-1deg) scaleY(0.98); opacity: 0.26; }
 }
 
 @keyframes auroraRibbonFlow2 {
-  0% {
-    transform: translate3d(6%, 2%, 0) rotate(3deg) skewX(7deg) scaleX(1.04);
-    opacity: 0.68;
-  }
-  50% {
-    transform: translate3d(-5%, -4%, 0) rotate(-3deg) skewX(-6deg) scaleX(1.12);
-    opacity: 0.88;
-  }
-  100% {
-    transform: translate3d(3%, 5%, 0) rotate(2deg) skewX(4deg) scaleX(0.98);
-    opacity: 0.75;
-  }
+  0% { transform: translate3d(3%, 1%, 0) rotate(1deg) scaleX(1.02); opacity: 0.20; }
+  50% { transform: translate3d(-3%, -2%, 0) rotate(-1deg) scaleX(1.05); opacity: 0.30; }
+  100% { transform: translate3d(2%, 3%, 0) rotate(1deg) scaleX(0.99); opacity: 0.22; }
 }
 
 @keyframes auroraRibbonFlow3 {
-  0% {
-    transform: translate3d(-5%, 4%, 0) rotate(-2deg) skewX(-6deg) scaleY(1.05);
-    opacity: 0.66;
-  }
-  50% {
-    transform: translate3d(4%, -5%, 0) rotate(4deg) skewX(8deg) scaleY(1.18);
-    opacity: 0.86;
-  }
-  100% {
-    transform: translate3d(1%, 2%, 0) rotate(-3deg) skewX(-3deg) scaleY(0.96);
-    opacity: 0.72;
-  }
+  0% { transform: translate3d(-3%, 2%, 0) rotate(-1deg) scaleY(1.02); opacity: 0.20; }
+  50% { transform: translate3d(2%, -3%, 0) rotate(1deg) scaleY(1.06); opacity: 0.29; }
+  100% { transform: translate3d(1%, 1%, 0) rotate(-1deg) scaleY(0.99); opacity: 0.22; }
 }
 
 @keyframes auroraRibbonFlow4 {
-  0% {
-    transform: translate3d(4%, -3%, 0) rotate(2deg) skewX(5deg) scale(1);
-    opacity: 0.64;
-  }
-  50% {
-    transform: translate3d(-6%, 4%, 0) rotate(-4deg) skewX(-7deg) scale(1.08);
-    opacity: 0.85;
-  }
-  100% {
-    transform: translate3d(2%, -1%, 0) rotate(1deg) skewX(3deg) scale(1.02);
-    opacity: 0.7;
-  }
+  0% { transform: translate3d(2%, -2%, 0) rotate(1deg) scale(1); opacity: 0.16; }
+  50% { transform: translate3d(-3%, 2%, 0) rotate(-1deg) scale(1.03); opacity: 0.24; }
+  100% { transform: translate3d(1%, -1%, 0) rotate(1deg) scale(1.01); opacity: 0.18; }
 }
 
 @keyframes auroraRibbonFlow5 {
-  0% {
-    transform: translate3d(-5%, -4%, 0) rotate(-3deg) skewX(-5deg) scale(1);
-    opacity: 0.58;
-  }
-  50% {
-    transform: translate3d(4%, 5%, 0) rotate(4deg) skewX(7deg) scaleY(1.12);
-    opacity: 0.82;
-  }
-  100% {
-    transform: translate3d(1%, -2%, 0) rotate(-2deg) skewX(-3deg) scale(0.98);
-    opacity: 0.66;
-  }
+  0% { transform: translate3d(-3%, -2%, 0) rotate(-1deg) scale(1); opacity: 0.14; }
+  50% { transform: translate3d(2%, 3%, 0) rotate(1deg) scaleY(1.04); opacity: 0.22; }
+  100% { transform: translate3d(1%, -1%, 0) rotate(-1deg) scale(0.99); opacity: 0.16; }
 }
 
 @keyframes auroraRibbonFlow6 {
-  0% {
-    transform: translate3d(4%, 2%, 0) rotate(2deg) skewX(5deg) scaleY(1.02);
-    opacity: 0.52;
-  }
-  50% {
-    transform: translate3d(-5%, -5%, 0) rotate(-4deg) skewX(-6deg) scaleY(1.14);
-    opacity: 0.78;
-  }
-  100% {
-    transform: translate3d(2%, 4%, 0) rotate(3deg) skewX(4deg) scale(1.04);
-    opacity: 0.62;
-  }
+  0% { transform: translate3d(2%, 1%, 0) rotate(1deg) scaleY(1.01); opacity: 0.12; }
+  50% { transform: translate3d(-3%, -3%, 0) rotate(-1deg) scaleY(1.04); opacity: 0.20; }
+  100% { transform: translate3d(1%, 2%, 0) rotate(1deg) scale(1.02); opacity: 0.14; }
 }
 
 @media (max-width: 768px) {
   .ocean-aurora-ribbon {
-    filter: blur(24px);
-    height: 40vh;
+    filter: blur(48px);
+    height: 34vh;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ocean-aurora-ribbon {
+  .ocean-aurora-ribbon,
+  .announcement-ticker::after {
     animation: none;
   }
 }
