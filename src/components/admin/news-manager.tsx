@@ -169,6 +169,32 @@ export function NewsManager() {
         </div>
       )}
 
+      {/* News Stats Dashboard */}
+      <div className="grid gap-3 sm:grid-cols-4">
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          <p className="text-xs font-semibold text-slate-500">Total Articles</p>
+          <p className="mt-1 font-display text-2xl font-bold text-slate-900">{articles.length}</p>
+        </div>
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          <p className="text-xs font-semibold text-emerald-700">Published</p>
+          <p className="mt-1 font-display text-2xl font-bold text-emerald-700">
+            {articles.filter((a) => a.status === "published").length}
+          </p>
+        </div>
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          <p className="text-xs font-semibold text-amber-700">Drafts</p>
+          <p className="mt-1 font-display text-2xl font-bold text-amber-700">
+            {articles.filter((a) => a.status === "draft").length}
+          </p>
+        </div>
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          <p className="text-xs font-semibold text-indigo-700">Featured</p>
+          <p className="mt-1 font-display text-2xl font-bold text-indigo-700">
+            {articles.filter((a) => a.featured).length}
+          </p>
+        </div>
+      </div>
+
       {editing && (
         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-5">
           <div className="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -229,13 +255,65 @@ export function NewsManager() {
             </div>
 
             <div className="sm:col-span-2">
-              <label className="block text-xs font-semibold text-slate-700">Full Content</label>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <label className="block text-xs font-semibold text-slate-700">Full Content</label>
+                <div className="flex flex-wrap gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setEditing({
+                        ...editing,
+                        content: `${editing.content ?? ""}\n\n## Subheading\n`,
+                      })
+                    }
+                    className="rounded border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-100"
+                  >
+                    + Heading
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setEditing({
+                        ...editing,
+                        content: `${editing.content ?? ""}**bold text**`,
+                      })
+                    }
+                    className="rounded border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-bold text-slate-700 hover:bg-slate-100"
+                  >
+                    B
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setEditing({
+                        ...editing,
+                        content: `${editing.content ?? ""}*italic text*`,
+                      })
+                    }
+                    className="rounded border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] italic text-slate-700 hover:bg-slate-100"
+                  >
+                    I
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setEditing({
+                        ...editing,
+                        content: `${editing.content ?? ""}\n- List item\n`,
+                      })
+                    }
+                    className="rounded border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-100"
+                  >
+                    + List
+                  </button>
+                </div>
+              </div>
               <textarea
-                rows={6}
+                rows={7}
                 value={editing.content ?? ""}
                 onChange={(e) => setEditing({ ...editing, content: e.target.value })}
                 className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
-                placeholder="Full article details..."
+                placeholder="Full article details (use ## for section headings)..."
               />
             </div>
 

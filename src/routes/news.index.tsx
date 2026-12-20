@@ -5,6 +5,7 @@ import { SiteChrome } from "@/components/site-chrome";
 import { AppLink } from "@/components/app-link";
 import { SectionReveal } from "@/components/section-reveal";
 import campusImg from "@/assets/hero-campus.webp";
+import { SAMPLE_NEWS_ARTICLES } from "@/lib/news-seed";
 
 export type PublicNewsArticle = {
   id: string;
@@ -17,6 +18,8 @@ export type PublicNewsArticle = {
   images: Array<{ url: string; alt?: string }>;
   published_at: string;
   featured: boolean;
+  author?: string;
+  alt_text?: string;
 };
 
 export const NEWS_CATEGORIES = [
@@ -59,10 +62,11 @@ function formatNewsDate(iso: string) {
 }
 
 function NewsPage() {
-  const [articles, setArticles] = useState<PublicNewsArticle[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [articles, setArticles] = useState<PublicNewsArticle[]>(SAMPLE_NEWS_ARTICLES);
+  const [loading, setLoading] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
+  const [visibleCount, setVisibleCount] = useState(9);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -74,8 +78,14 @@ function NewsPage() {
     setLoading(true);
     fetch("/api/cms/public/news", { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : []))
-      .then((data) => setArticles(Array.isArray(data) ? data : []))
-      .catch(() => setArticles([]))
+      .then((data) => {
+        if (Array.isArray(data) && data.length > 0) {
+          setArticles(data);
+        } else {
+          setArticles(SAMPLE_NEWS_ARTICLES);
+        }
+      })
+      .catch(() => setArticles(SAMPLE_NEWS_ARTICLES))
       .finally(() => setLoading(false));
   }, []);
 
@@ -100,6 +110,7 @@ function NewsPage() {
     () => (featuredArticle ? filtered.filter((a) => a.id !== featuredArticle.id) : filtered),
     [filtered, featuredArticle],
   );
+  const shownRest = restArticles.slice(0, visibleCount);
 
   return (
     <SiteChrome>
@@ -117,25 +128,28 @@ function NewsPage() {
             Stories, achievements, and campus announcements.
           </h1>
           <p className="mt-4 text-base text-slate-200 sm:text-lg">
-            Explore daily school news, student achievements, academic competitions, sports highlights, educational trips, and official notices from Unique EdTech.
+            Explore school news, student achievements, academic competitions, sports highlights, educational trips, and editorial updates from Unique EdTech.
           </p>
         </div>
       </section>
 
-      <section className="section-band">
+      <section className="section-band py-12 sm:py-16">
         <div className="container-page space-y-10">
           {/* Filter & Search Bar */}
-          <div className="flex flex-col gap-4 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm md:flex-row md:items-center md:justify-between">
+          <div className="flex flex-col gap-4 rounded-2xl border border-white/80 bg-white/75 p-4 shadow-sm backdrop-blur-md md:flex-row md:items-center md:justify-between">
             <div className="flex flex-wrap gap-2">
               {NEWS_CATEGORIES.map((cat) => (
                 <button
                   key={cat}
                   type="button"
-                  onClick={() => setSelectedCategory(cat)}
+                  onClick={() => {
+                    setSelectedCategory(cat);
+                    setVisibleCount(9);
+                  }}
                   className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
                     selectedCategory === cat
                       ? "bg-[#1a183b] text-white shadow-sm"
-                      : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                      : "bg-slate-100/80 text-slate-700 hover:bg-slate-200/80"
                   }`}
                 >
                   {cat}
@@ -149,19 +163,19 @@ function NewsPage() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search news & notices..."
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-sm text-slate-900 outline-none transition focus:border-[#1a183b] focus:bg-white"
+                className="w-full rounded-xl border border-slate-200 bg-white/80 py-2 pl-9 pr-3 text-sm text-slate-900 outline-none transition focus:border-[#1a183b] focus:bg-white"
               />
             </div>
           </div>
 
-          {loading ? (
+          {loading && articles.length === 0 ? (
             <div className="grid gap-6 md:grid-cols-3">
               {[1, 2, 3].map((i) => (
                 <div key={i} className="h-80 animate-pulse rounded-2xl bg-slate-200/70" />
               ))}
             </div>
           ) : filtered.length === 0 ? (
-            <div className="rounded-3xl border border-dashed border-slate-300 bg-white/70 p-12 text-center">
+            <div className="rounded-3xl border border-dashed border-slate-300 bg-white/75 p-12 text-center backdrop-blur">
               <Newspaper className="mx-auto h-10 w-10 text-slate-400" />
               <h2 className="mt-3 font-display text-xl font-bold text-slate-900">
                 No news articles found
@@ -175,11 +189,11 @@ function NewsPage() {
               {/* Featured News */}
               {featuredArticle && (
                 <SectionReveal>
-                  <article className="group grid overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-sm transition hover:shadow-xl lg:grid-cols-12">
+                  <article className="group grid overflow-hidden rounded-3xl border border-white/85 bg-white/75 shadow-sm backdrop-blur-md transition hover:shadow-xl lg:grid-cols-12">
                     <div className="relative aspect-[16/10] overflow-hidden bg-slate-100 lg:col-span-7 lg:aspect-auto lg:min-h-[360px]">
                       <img
                         src={featuredArticle.cover_image || campusImg}
-                        alt={featuredArticle.title}
+                        alt={featuredArticle.alt_text || featuredArticle.title}
                         className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                       />
                       <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-[#1a183b]/90 px-3 py-1 text-xs font-semibold text-white backdrop-blur">
@@ -210,7 +224,7 @@ function NewsPage() {
                           href={`/news/${featuredArticle.slug}`}
                           className="inline-flex items-center gap-2 rounded-full bg-[#1a183b] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#2a275c]"
                         >
-                          Read Full Story
+                          Read Article
                           <ArrowRight className="h-4 w-4" />
                         </AppLink>
                       </div>
@@ -220,15 +234,15 @@ function NewsPage() {
               )}
 
               {/* Latest News Grid */}
-              {restArticles.length > 0 && (
+              {shownRest.length > 0 && (
                 <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                  {restArticles.map((article) => (
+                  {shownRest.map((article) => (
                     <SectionReveal key={article.id}>
-                      <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+                      <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-white/85 bg-white/75 shadow-sm backdrop-blur-md transition hover:-translate-y-1 hover:shadow-lg">
                         <div className="relative aspect-[16/10] overflow-hidden bg-slate-100">
                           <img
                             src={article.cover_image || campusImg}
-                            alt={article.title}
+                            alt={article.alt_text || article.title}
                             loading="lazy"
                             className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                           />
@@ -236,7 +250,7 @@ function NewsPage() {
                         <div className="flex flex-1 flex-col justify-between p-5">
                           <div>
                             <div className="flex items-center justify-between gap-2 text-xs text-slate-500">
-                              <span className="rounded-full bg-slate-100 px-2.5 py-0.5 font-semibold text-slate-700">
+                              <span className="rounded-full bg-slate-100/90 px-2.5 py-0.5 font-semibold text-slate-700">
                                 {article.category}
                               </span>
                               <span className="inline-flex items-center gap-1">
@@ -251,7 +265,7 @@ function NewsPage() {
                               {article.excerpt || article.content}
                             </p>
                           </div>
-                          <div className="mt-5 pt-3 border-t border-slate-100">
+                          <div className="mt-5 border-t border-slate-100/80 pt-3">
                             <AppLink
                               href={`/news/${article.slug}`}
                               className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1a183b] hover:underline"
@@ -264,6 +278,18 @@ function NewsPage() {
                       </article>
                     </SectionReveal>
                   ))}
+                </div>
+              )}
+
+              {restArticles.length > visibleCount && (
+                <div className="flex justify-center pt-4">
+                  <button
+                    type="button"
+                    onClick={() => setVisibleCount((c) => c + 6)}
+                    className="rounded-full border border-slate-300 bg-white/80 px-6 py-2.5 text-sm font-semibold text-slate-800 shadow-sm backdrop-blur transition hover:bg-white"
+                  >
+                    Load More Articles
+                  </button>
                 </div>
               )}
             </>
